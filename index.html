@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14506e">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mon épargne">
-<title>Calculateur d'épargne</title>
+<meta name="apple-mobile-web-app-title" content="Épargne suisse">
+<title>Calculateur d'épargne suisse</title>
 <meta name="description" content="Simulateur d'épargne et d'intérêts composés pour la Suisse romande : salaire, impôts estimés, budget et projection.">
-<meta property="og:title" content="Calculateur d'épargne">
+<meta property="og:title" content="Calculateur d'épargne suisse">
 <meta property="og:description" content="Salaire, budget et intérêts composés pour la Suisse romande, en CHF.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CH">
@@ -176,7 +176,7 @@ h3{margin:18px 0 6px;font-size:var(--t-m);font-weight:600!important}.card p+h2{m
 #nomEd{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;color:var(--acc);background:var(--bg)}#nomEd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 /* mode simple, pensé pour le téléphone : une question par écran, gros boutons, barre en bas */
 #app{max-width:520px;margin:0 auto;padding:12px 16px 0}
-.mtop{display:flex;align-items:center;min-height:36px}
+.nomapp{display:none;text-align:center;font-size:var(--t-l);margin:0 0 10px;color:var(--acc)}.simple .nomapp{display:block}.marque{font-weight:600!important;color:var(--acc);white-space:nowrap;width:100%;padding:4px 10px 0}@media(min-width:1340px){.marque{width:auto;padding:0 6px 0 12px}}.mtop{display:flex;align-items:center;min-height:36px}
 #modes{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 0}#modes button{padding:7px 6px;line-height:1.25;min-height:52px}#modes button:hover{transform:none;box-shadow:none}#modes b{display:block;font-weight:600!important}#modes small{display:block;font-size:var(--t-xs)}
 .mprog{display:flex;gap:5px;margin:8px 0 20px}.mprog i{flex:1;height:5px;border-radius:5px;background:var(--line)}.mprog i.on{background:var(--acc)}
 #mCorps h2{font-size:var(--t-xl);line-height:1.2;margin:0 0 4px}#mCorps .aide{color:var(--mut);margin:0 0 20px}
@@ -201,11 +201,11 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </head>
 <body>
 <button type="button" id="goalChip" title="Modifier l'objectif"></button>
-<div id="modes"><div class="seg" role="group" aria-label="Choix du mode"><button type="button" id="mSimple"><b>Mode simple</b><small>une question à la fois</small></button><button type="button" id="mFull"><b>Mode complet</b><small>tous les réglages</small></button></div></div>
+<div id="modes"><h1 class="nomapp">Calculateur d'épargne suisse</h1><div class="seg" role="group" aria-label="Choix du mode"><button type="button" id="mSimple"><b>Mode simple</b><small>une question à la fois</small></button><button type="button" id="mFull"><b>Mode complet</b><small>tous les réglages</small></button></div></div>
 <div id="app" hidden><div class="mtop"><b class="tot" id="mTitre">Mon épargne</b></div><div id="mCorps"></div></div>
 <nav id="mNav" aria-label="Navigation" hidden></nav>
 <div class="wrap">
-<header class="hero" id="hero"><div class="hinfo"><h1>Calculateur d'épargne</h1><div class="mut" id="status">Salaire, budget et intérêts composés, en CHF</div>
+<header class="hero" id="hero"><div class="hinfo"><h1>Calculateur d'épargne suisse</h1><div class="mut" id="status">Salaire, budget et intérêts composés, en CHF</div>
 <div class="plab"><span class="nomw" id="nomw"><input id="nom" size="1" maxlength="30" placeholder="Mon pactole" aria-label="Nom de mon épargne (modifiable)" autocomplete="off"></span><button type="button" id="nomEd" aria-label="Renommer mon épargne" title="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19z M14.5 6l3.5 3.5"/></svg></button></div><b id="pact" aria-live="polite">CHF 0</b>
 <div class="gauge"><i id="gfill"></i></div><div class="mut" id="gtxt"></div><div class="mut" id="rem"></div>
 <p class="mut addlab">Vous avez mis de côté ou retiré de l'argent ? Indiquez le montant et le mois.</p>
@@ -215,7 +215,7 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <button id="install" hidden>Installer sur mon PC</button></header>
 <div class="kpis" id="kpis"></div>
 
-<div class="barre"><div class="ruban">
+<div class="barre"><div class="ruban"><b class="marque">Calculateur d'épargne suisse</b>
 <nav role="tablist">
 <button role="tab" data-tab="guide">Guide</button>
 <button role="tab" data-tab="budget">Salaire et budget</button>
@@ -895,7 +895,7 @@ function projectCsv(){
  const start=/^\d{4}-\d{2}$/.test(S.start)?S.start:DEF.start,oui=v=>v?"oui":"non",auto=(v,a)=>v===""?a+" (automatique)":num(v);
  const set=[["Source du salaire",S.src==="type"?"Profil-type":"Personnalisé"],["Canton",C[S.canton].n],["Âge",num(S.age,30)],["Salaire brut par an",R(m.g*12)],["LPP, votre part (%)",auto(S.lpp,lppAuto(num(S.age,30)))],["Accidents non prof. (%)",num(S.aanp)],["3e pilier 3a par an",R(m.p3*12)],["Logement (pièces)",+S.rooms],["Charges par mois",num(S.charges)],["Méthode d'épargne",{all:"Tout ce qui reste",pct:"Une part du reste (%)",fix:"Montant fixe (CHF)"}[S.mode]||S.mode],["Valeur de la méthode",S.mode==="all"?"":num(S.val)],["Investissement ajouté à la projection",oui(S.incSal)],["3a ajouté à la projection",oui(S.inc3a)],["Capital de départ",num(S.capital)],["Rendement de l'investissement (%)",num(S.rate)],["3a placé",S.type3==="cpt"?"sur un compte":"en fonds ou en actions"],["Rendement du 3a (%)",num(S.rate3)],["Non investi (% de l'épargne)",num(S.pnon)],["Non investi ajouté à la projection",oui(S.incN)],["Intérêt du compte (%)",num(S.rateN)],["Durée (années)",sim.rows.length-1],["Capitalisation par an",+S.freq],["Versement",S.timing==="start"?"début de mois":"fin de mois"],["Hausse de l'épargne par an (%)",num(S.growth)],["Frais de gestion (%)",num(S.fees)],["Inflation (%)",num(S.infl)],["Début du plan",mLab(start,0)],["Objectif",num(S.goal)],["Objectif atteint",$("goalTxt").textContent||""],["Pactole",pactole()]];
  const bud=[["Salaire brut",m.g],["Cotisations sociales et LPP",m.cot],["Impôts",m.tax],["Assurance maladie",m.prem],["Logement",m.rent],["Autres dépenses",m.other],["3e pilier 3a",m.p3],["Investissement",m.save],["Épargne non investie",m.cash],["Reste après dépenses et 3a",m.reste],["Versé chaque mois",monthly]];
- return toCsv([[titre()],["Calculateur d'épargne"],[],["Réglages","Valeur"],...set,[],["Dépenses","Par mois"],...S.exps.map((e,i)=>[e[0],i?num(e[1]):num(e[1],avgRent(S.canton))]),[],["Budget","Par mois","Par an"],...bud.map(([n,v])=>[n,R(v),R(v*12)]),[],["Canton","Impôts / an","Maladie / mois","Reste / mois"],...Object.keys(C).map(c=>{const b=budget(c);return[C[c].n,R(b.tax*12),R(b.prem),R(b.reste)]}),[],["Année","Versé","Total déposé","Intérêts de l'année","Total intérêts","Capital","En francs d'aujourd'hui"],...sim.rows.map(r=>["An "+r.y,R(r.add),R(r.dep),R(r.yi),R(r.int),R(r.bal),R(r.real)]),[],["Mois noté","Montant","Note"],...[...S.log].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[mLab(e.d,0),+e.a,e.note||""]),[],["Comparaison des situations"]])+"\n"+compText}
+ return toCsv([[titre()],["Calculateur d'épargne suisse"],[],["Réglages","Valeur"],...set,[],["Dépenses","Par mois"],...S.exps.map((e,i)=>[e[0],i?num(e[1]):num(e[1],avgRent(S.canton))]),[],["Budget","Par mois","Par an"],...bud.map(([n,v])=>[n,R(v),R(v*12)]),[],["Canton","Impôts / an","Maladie / mois","Reste / mois"],...Object.keys(C).map(c=>{const b=budget(c);return[C[c].n,R(b.tax*12),R(b.prem),R(b.reste)]}),[],["Année","Versé","Total déposé","Intérêts de l'année","Total intérêts","Capital","En francs d'aujourd'hui"],...sim.rows.map(r=>["An "+r.y,R(r.add),R(r.dep),R(r.yi),R(r.int),R(r.bal),R(r.real)]),[],["Mois noté","Montant","Note"],...[...S.log].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[mLab(e.d,0),+e.a,e.note||""]),[],["Comparaison des situations"]])+"\n"+compText}
 function compare(){
  const all=variantes();if(!all.some(v=>v.id===cmpRef))cmpRef="act";
  const ref=all.find(v=>v.id===cmpRef),cols=[ref,...all.filter(v=>v!==ref&&!cmpOff.has(v.id))],y=ref.r.y,G=LIGNES(y);
