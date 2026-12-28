@@ -176,7 +176,7 @@ h3{margin:18px 0 6px;font-size:var(--t-m);font-weight:600!important}.card p+h2{m
 #nomEd{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;color:var(--acc);background:var(--bg)}#nomEd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 /* mode simple, pensé pour le téléphone : une question par écran, gros boutons, barre en bas */
 #app{max-width:520px;margin:0 auto;padding:12px 16px 0}
-.vers{text-align:center;margin:20px 0 0}[data-vue=ic] .vers,[data-vue=comp] .vers,[data-vue=pact] .vers{display:none}.nomapp{display:none;text-align:center;font-size:var(--t-l);margin:0 0 10px;color:var(--acc)}.simple .nomapp{display:block}.marque{font-weight:600!important;color:var(--acc);white-space:nowrap;width:100%;padding:4px 10px 0}@media(min-width:1340px){.marque{width:auto;padding:0 6px 0 12px}}.mtop{display:flex;align-items:center;min-height:36px}
+.vers{text-align:center;margin:20px 0 0}[data-vue=ic] .vers,[data-vue=comp] .vers,[data-vue=pact] .vers{display:none}.nomapp{display:none;text-align:center;font-size:var(--t-l);margin:0 0 10px;color:var(--acc)}.simple .nomapp{display:block}.mtop{display:flex;align-items:center;min-height:36px}
 #modes{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 0}#modes button{padding:7px 6px;line-height:1.25;min-height:52px}#modes button:hover{transform:none;box-shadow:none}#modes b{display:block;font-weight:600!important}#modes small{display:block;font-size:var(--t-xs)}
 .mprog{display:flex;gap:5px;margin:8px 0 20px}.mprog i{flex:1;height:5px;border-radius:5px;background:var(--line)}.mprog i.on{background:var(--acc)}
 #mCorps h2{font-size:var(--t-xl);line-height:1.2;margin:0 0 4px}#mCorps .aide{color:var(--mut);margin:0 0 20px}
@@ -215,7 +215,7 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <button id="install" hidden>Installer sur mon PC</button></header>
 <div class="kpis" id="kpis"></div>
 
-<div class="barre"><div class="ruban"><b class="marque">Calculateur d'épargne suisse</b>
+<div class="barre"><div class="ruban">
 <nav role="tablist">
 <button role="tab" data-tab="guide">Guide</button>
 <button role="tab" data-tab="budget">Salaire et budget</button>
@@ -957,7 +957,7 @@ function exemple(){if(!$("icG").clientWidth)return;const L=icCalc(IC),f=L.at(-1)
 $("icCard").addEventListener("input",e=>{const k=e.target.id.slice(3);if(k in IC){IC[k]=+e.target.value;exemple()}});
 
 /* numéro affiché en bas de la page : à changer à chaque version */
-const VERSION="Version 34, 28 décembre 2026";document.querySelectorAll("[data-version]").forEach(e=>e.textContent=VERSION);
+const VERSION="Version 35, 28 décembre 2026";document.querySelectorAll("[data-version]").forEach(e=>e.textContent=VERSION);
 
 /* ---------- mode simple ---------- */
 const lsLit=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsMet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
