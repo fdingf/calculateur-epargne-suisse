@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14506e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon épargne">
+<title>Calculateur d'épargne</title>
+<meta name="description" content="Simulateur d'épargne et d'intérêts composés pour la Suisse romande : salaire, impôts estimés, budget et projection.">
+<meta property="og:title" content="Calculateur d'épargne">
+<meta property="og:description" content="Salaire, budget et intérêts composés pour la Suisse romande, en CHF.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CH">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;600&display=swap" rel="stylesheet">
+<style>
+/* plan: bandeau résumé + onglets ; réglages à gauche, résultats à droite */
+/* tailles : xs outils et axes, s libellés et notes, m texte, l titres, xl chiffres */
+:root{--t-xs:13px;--t-s:15px;--t-m:17px;--t-l:20px;--t-xl:28px;color-scheme:light;--c1:#5c6b7a;--c1t:#fff;--c2:#b9c3cd;--c2t:#16202b;--c3:#1f6fc9;--c3t:#fff;--c4:#a5cdf5;--c4t:#16202b;--gr:#7d8996;--bg:#eef1f4;--card:#fff;--ink:#16202b;--mut:#4f5d6c;--line:#dde3e9;--acc:#14506e;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--bad:#c0362c;--disp:'Bahnschrift Light SemiCondensed',Bahnschrift,'Barlow Semi Condensed','DIN Alternate',system-ui,sans-serif;--body:'Bahnschrift Light SemiCondensed',Bahnschrift,'Barlow Semi Condensed','DIN Alternate',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--c1:#8392a2;--c1t:#0f141a;--c2:#465463;--c2t:#ebf0f5;--c3:#338ced;--c3t:#0f141a;--c4:#a9d2fa;--c4t:#0f141a;--gr:#9aa5b1;--bg:#0f141a;--card:#181f27;--ink:#ebf0f5;--mut:#a9b6c4;--line:#2a343f;--acc:#7cc4e8;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--bad:#ff8a7f}}
+:root[data-theme="dark"]{color-scheme:dark;--c1:#8392a2;--c1t:#0f141a;--c2:#465463;--c2t:#ebf0f5;--c3:#338ced;--c3t:#0f141a;--c4:#a9d2fa;--c4t:#0f141a;--gr:#9aa5b1;--bg:#0f141a;--card:#181f27;--ink:#ebf0f5;--mut:#a9b6c4;--line:#2a343f;--acc:#7cc4e8;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--bad:#ff8a7f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-m)/1.5 var(--body);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:var(--disp);font-stretch:semi-condensed;font-weight:600;margin:0;text-wrap:balance}h1{font-size:var(--t-xl)}h2{font-size:var(--t-l);margin-bottom:12px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.kpi b{display:block;font:300 var(--t-xl) var(--disp);font-stretch:semi-condensed}.kpi span,.mut{color:var(--mut);font-size:var(--t-s)}.legend,.tip,th,[role=tab]{font-stretch:semi-condensed}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+nav button{border:0;background:none;border-radius:0;padding:10px 14px;border-bottom:3px solid transparent;color:var(--mut);font-weight:600}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--acc)}
+.cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;gap:3px;margin-bottom:10px}.f label{font-size:var(--t-s);color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 100px 36px;gap:6px;margin-bottom:6px}
+.exp button{padding:0}
+.bar{display:flex;gap:2px;height:34px;border-radius:8px;overflow:hidden;margin-bottom:12px}.bar i{display:block;transition:opacity .15s}.barWrap{position:relative;padding-top:30px}.barTip{position:absolute;top:0;left:0;font-size:var(--t-s);font-weight:600;white-space:nowrap;background:var(--ink);color:var(--card);border-radius:6px;padding:3px 9px;visibility:hidden}.bar.on i{opacity:.25}.bar.on i.hl{opacity:1}tr[data-p]:hover,tr.sav{background:color-mix(in srgb,var(--s1) 14%,transparent)}.big{margin:0;font-size:var(--t-m)}.big b{font:300 var(--t-xl) var(--disp);display:block}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:var(--t-s);color:var(--mut);font-weight:600}th:first-child,td:first-child{text-align:left}
+.scroll{overflow:auto;max-height:420px}thead th{position:sticky;top:0;background:var(--card)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--t-s);margin-bottom:8px}
+.chart{position:relative}.chart svg{display:block;width:100%}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:var(--t-s);box-shadow:0 4px 14px #0003;display:none;white-space:nowrap;z-index:2}
+.warn{color:var(--bad);font-weight:600;margin:8px 0 0}
+#help{position:absolute;z-index:5;width:300px;max-width:calc(100vw - 16px);background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:var(--t-s);box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}#help b{font-size:var(--t-m)}#help p{margin:3px 0 0}#help em{display:block;margin-top:8px;font-style:normal;color:var(--acc);font-size:var(--t-s)}.guiding .f,.guiding label.check,.guiding #kpis>.card,.guiding #split tbody tr{cursor:help}.gsel{outline:2px dashed var(--acc);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:center}.check input,.chip input{width:22px!important;height:22px;min-height:0!important;flex:none;margin:0}
+*,*::before,*::after{font-weight:300!important;font-stretch:semi-condensed!important}
+#guideBtn{margin-left:auto;align-self:center;margin-bottom:6px;background:var(--acc);color:var(--card);border:2px solid var(--acc);border-radius:999px;padding:6px 16px}#guideBtn[aria-pressed="true"]{background:var(--card);color:var(--acc)}
+
+/* pactole */
+.card{border-radius:16px;box-shadow:0 10px 26px -20px #0006}
+input,select{border-radius:11px;padding:9px 11px;transition:border-color .15s,box-shadow .15s}input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent);outline:0}
+input[type=checkbox]{accent-color:var(--acc)}input:disabled{opacity:.65}
+button{border-radius:999px;padding:8px 16px;transition:transform .12s,box-shadow .12s,border-color .12s}button:hover{border-color:var(--acc);transform:translateY(-1px);box-shadow:0 5px 14px -8px #0008}button:active{transform:translateY(1px) scale(.97);box-shadow:none}
+.gold,#lAdd,#scSave{background:var(--acc);border:1px solid var(--acc);color:var(--card)}
+.hero{position:relative;overflow:hidden;border-radius:20px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.hinfo{padding:22px 0 22px 24px;position:relative;z-index:1;align-self:center}
+.hero h1{font-size:var(--t-xl)}
+.plab{margin:18px 0 0;font-size:var(--t-s);color:var(--mut);}
+#pact{display:block;font-size:52px;line-height:1.1;color:var(--acc)}
+#pact.pop{animation:pop .5s}@keyframes pop{35%{transform:scale(1.07)}}#pact{transform-origin:left center}
+.gauge{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 6px;max-width:400px}.gauge i{display:block;height:100%;width:0;border-radius:9px;background:var(--acc);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.coins{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.coins input{width:110px}
+#mount{display:block;width:100%;height:100%;min-height:290px}
+.hero #install{position:absolute;top:14px;right:14px;z-index:2}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hinfo{padding:20px 18px 0}#pact{font-size:42px}#mount{height:220px;min-height:0}}
+nav{position:sticky;top:8px;z-index:4;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:6px 8px;gap:4px;box-shadow:0 8px 22px -16px #000a;align-items:center}
+nav button{border:0;border-bottom:0;border-radius:999px;padding:8px 15px}nav button[aria-selected="true"]{background:var(--acc);color:var(--card)}
+#guideBtn{margin:0 0 0 auto}
+@media(max-width:820px){nav{position:static;border-radius:20px}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px}
+.seg button{border:0;background:none}.seg button[aria-pressed="true"]{background:var(--acc);color:var(--card)}
+.big b{font-size:var(--t-xl)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+b.tot,text.tot,.sum b{font-weight:600!important}
+.mbox{position:relative;min-width:0}.sum{position:absolute;top:14px;left:0;font-size:var(--t-s);line-height:1.5;pointer-events:none}.sum>b{display:block;font-size:var(--t-l)}.sum div{white-space:nowrap}
+.sum .sw{margin-right:6px}
+@media(max-width:820px){.sum{position:static;padding:8px 18px 12px}}
+.mp{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+#goalChip{margin-left:auto;border:1px solid var(--line);padding:5px 14px;font-size:var(--t-s);line-height:1.3;text-align:left}#goalChip b{display:block;font-weight:600!important;color:var(--acc)}
+#guideBtn{margin-left:0}nav{border-radius:26px}
+@media(max-width:820px){#goalChip{margin-left:0}}
+.addlab{margin:14px 0 0;max-width:400px}.coins{margin-top:6px}
+.coins .mp{width:240px}.coins .mp select{width:100%}
+#conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+#party{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:21;width:min(420px,calc(100vw - 32px));background:var(--card);border:3px solid var(--acc);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 30px 70px -20px #000a;animation:boum .6s cubic-bezier(.2,1.6,.4,1)}
+#party h2{font-size:var(--t-xl);color:var(--acc);justify-content:center}#pTxt{font-size:var(--t-m)}
+@keyframes boum{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+#again{margin:0 0 4px}
+nav button,#goalChip,#goalChip b{font-weight:600!important}
+#back{margin-left:4px;font-weight:600!important}#back:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.alert{border:2px solid var(--acc);border-radius:10px;padding:10px 14px;margin:12px 0}.alert b{font-weight:600!important;color:var(--acc)}.alert ul{margin:6px 0 0;padding-left:18px}
+.wide{grid-column:1/-1}
+#snd{font-size:var(--t-l);padding:6px 12px}
+.vol{position:fixed;left:0;top:0;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcf45 55%,#c8890a);border:1.5px solid #9a6a00;pointer-events:none;z-index:40;opacity:0}
+.plab{display:flex;align-items:center;gap:6px}.plab input{font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:2px 0;width:min(18em,100%)}.plab input::placeholder{color:inherit;opacity:1}
+@media(max-width:820px){nav button,#goalChip{font-size:var(--t-s)}nav button{padding:7px 10px}}
+/* outils (retour, aide) : un bloc à part, différent des onglets */
+#goalChip{margin-left:0}
+.outils{margin-left:auto;display:inline-flex;gap:2px;align-items:center;padding:3px;border:2px dashed var(--acc);border-radius:999px;background:var(--bg)}
+.outils #back,.outils #guideBtn{margin:0;border:0;border-radius:999px;padding:6px 14px;background:transparent;color:var(--acc)}
+.outils #guideBtn[aria-pressed="true"]{background:var(--acc);color:var(--card)}
+.outils button:not(:disabled):hover{background:var(--card)}.outils #guideBtn[aria-pressed="true"]:hover{background:var(--acc)}
+.barre{position:sticky;top:8px;z-index:4;margin-bottom:16px}.barre nav{position:static;margin-bottom:6px}
+.sous{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#goalChip{margin:0;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:var(--t-s);padding:5px 12px;text-align:left;line-height:1.3}#goalChip b{display:block;color:var(--acc);font-size:var(--t-s)}
+.outils{margin:0 0 0 auto;border:1px solid var(--line);background:var(--card);padding:2px}
+.outils #back,.outils #guideBtn{font-size:var(--t-s);padding:4px 12px}
+.barre{background:var(--bg);padding-bottom:4px}#goalChip,#goalChip b,.outils button{white-space:nowrap}.sous{flex-wrap:wrap!important}
+@media(max-width:820px){.barre{position:static;background:none}.sous{flex-wrap:nowrap;gap:6px}#goalChip{font-size:var(--t-xs);padding:4px 8px}#goalChip b{font-size:var(--t-xs)}.outils #back,.outils #guideBtn{font-size:var(--t-xs);padding:4px 7px}}
+.annee{margin:14px 0 0;font-size:var(--t-s);color:var(--mut);border-bottom:2px solid var(--line);padding-bottom:4px}.annee:first-child{margin-top:0}
+/* objectif : à hauteur du sommet de la montagne, puis accroché en haut quand on descend */
+#goalChip{position:absolute;top:8px;right:16px;z-index:20;margin:0;padding:6px 14px;line-height:1.3;text-align:right}
+#goalChip:hover{transform:none}
+#goalChip.stuck{position:fixed;top:7px;right:max(12px,calc((100% - 1148px)/2))}#goalChip.stuck b{display:inline;margin-left:7px}
+body.stuck::before{content:"";position:fixed;top:0;left:0;right:0;height:48px;background:var(--bg);z-index:19}
+.barre{top:48px}#help{z-index:30}
+@media(max-width:820px){#goalChip{padding:5px 8px}#goalChip.stuck{padding:7px 10px}#goalChip.stuck b{margin-left:4px}}
+#goalChip .v{font-weight:600!important}#goalChip.petit{font-size:var(--t-xs);padding:4px 7px}#goalChip.petit b{font-size:var(--t-xs)}#goalChip.petit .v{display:none}
+/* ruban unique : onglets à gauche, petits outils à droite */
+.ruban{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 8px 22px -16px #000a}
+.barre .ruban nav{position:static;margin:0;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;gap:2px}
+.barre nav button{font-size:var(--t-s);padding:7px 10px}
+.barre .outils{margin:0 0 0 auto;padding:2px;gap:0;border:1px solid var(--line);background:var(--bg)}
+.barre .outils button,.barre .outils #back,.barre .outils #guideBtn{margin:0;border:0;border-radius:999px;background:transparent;color:var(--acc);font-size:var(--t-xs);font-weight:600!important;padding:4px 8px;white-space:nowrap}
+.barre .outils #guideBtn[aria-pressed="true"]{background:var(--acc);color:var(--card)}
+.barre .outils button[hidden]{display:none}
+@media(max-width:820px){.barre .outils button,.barre .outils #back,.barre .outils #guideBtn{font-size:var(--t-xs);padding:4px 7px}}
+#p3Max:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}#segDep{margin-bottom:4px}#segDep button{font-size:var(--t-s);padding:6px 8px}#depTxt{margin:0 0 12px;font-size:var(--t-s)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin-bottom:8px}.stats b{display:block;font-size:var(--t-xl)}
+.releve{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.releve>div{flex:1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.two{align-items:end}
+#bar{height:46px}#bar i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:3px}#bar span{font-size:var(--t-m);font-weight:600!important}
+#split{max-height:none}#split td:first-child{white-space:normal}#split .cat td{border-top:2px solid var(--line);font-weight:600!important}#split .poste td{color:var(--mut);font-size:var(--t-s);border-bottom:0;padding-top:3px;padding-bottom:3px}#split .poste td:first-child{padding-left:26px}#split .def{display:block;padding-left:17px}
+@media(max-width:480px){#split th:nth-child(3),#split td:nth-child(3){display:none}}
+/* comparaison des variantes */
+.pm{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:50%;font-size:var(--t-s);line-height:1;font-weight:600!important}.pm.plus{background:var(--c3);color:var(--c3t)}.pm.moins{border:1.5px solid var(--mut);color:var(--ink)}
+.cmpTop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px 20px}.ligne{display:flex;gap:8px}.ligne input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:var(--t-s);cursor:pointer}.chip input{width:auto;margin:0}#scMsg:empty,#scMsg2:empty{display:none}#scMsg{margin:10px 0 0}
+.cmpCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}.cmpCards .card{display:flex;flex-direction:column}.cmpCards h3{margin:0 0 8px}.cmpCards .btns{margin:auto 0 0}.cmpCards .legend{margin:0}
+.mini{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 12px}
+.pmList{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;font-size:var(--t-s)}.pmList li{display:flex;gap:8px;align-items:flex-start}.pmList .pm{margin-top:2px}
+#scTable th:first-child,#scTable td:first-child{position:sticky;left:0;background:var(--card);white-space:normal;min-width:130px;z-index:1}#scTable td{vertical-align:top}#scTable .grp td{color:var(--acc);font-weight:600!important;padding-top:18px;border-bottom:2px solid var(--line);position:static}#scTable .totL td{font-weight:600!important}
+.ec{display:flex;gap:6px;justify-content:flex-end;align-items:center;font-size:var(--t-s);color:var(--mut)}#scTable .totL .ec{font-weight:300!important}
+.trois{grid-template-columns:1fr 1fr 1fr}#recap td:first-child{white-space:normal;min-width:120px}
+.hb{display:grid;gap:14px}.hb>div:not(.ecl){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.hbar{grid-column:1/-1;display:flex;gap:2px;height:26px;border-radius:7px;overflow:hidden;background:var(--bg)}.hbar i{font-style:normal;font-size:var(--t-s);display:flex;align-items:center;justify-content:center}
+.hb h3{margin:6px 0 -6px}.ecl{display:grid;grid-template-columns:minmax(0,1.2fr) 70px minmax(0,2fr);gap:10px;align-items:center;font-size:var(--t-s)}.ecl .tot{text-align:right}.axe{position:relative;height:14px;background:linear-gradient(var(--mut),var(--mut)) center/1px 100% no-repeat}.axe i{position:absolute;top:0;bottom:0;border-radius:3px}
+/* graisses : léger partout, demi-gras seulement pour ce qui compte dans une phrase */
+p b,li b,td b,.mut b,.legend b,.tip b,#help b{font-weight:600!important}.big b,.stats b{font-weight:300!important}
+h3{margin:18px 0 6px;font-size:var(--t-m);font-weight:600!important}.card p+h2{margin-top:22px}.card p{margin:0 0 12px}.card p.big{margin:0 0 4px}#p3Eco{font-size:var(--t-s)}
+.annee{font-weight:300!important;font-size:var(--t-s)}
+#partage{display:grid;gap:10px;margin-bottom:14px}#partage>div{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;gap:2px 10px;align-items:baseline}#partage b{font-weight:600!important}#partage .mut{text-align:right}
+.jauge{grid-column:1/-1;display:block;height:8px;border-radius:8px;background:var(--line);overflow:hidden}.jauge i{display:block;height:100%}
+#icLeg .tot{white-space:nowrap}.t3{margin-bottom:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.t3 input{margin:1px 2px 0 0}.t3 .mut{display:block}.mt3{background:var(--card);margin:-8px 0 20px}
+.pret{border-radius:14px;padding:12px 14px;margin:8px 0 14px;background:color-mix(in srgb,var(--c3) 11%,var(--card));font-size:var(--t-s)}.pret>b{display:block;font-size:var(--t-m);font-weight:600!important;color:var(--acc)}.pret button{display:block;margin-top:10px}
+.phrase{font-size:var(--t-m);font-weight:600!important;line-height:2.4;margin:0 0 14px!important}.phrase select{display:inline-block;width:auto;min-height:36px!important;padding:2px 6px;font-size:var(--t-m);font-weight:600!important;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));border:0;border-bottom:2px solid var(--acc);border-radius:10px 10px 4px 4px;cursor:pointer}
+.icRes{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;margin:6px 0 16px}.icRes>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.icRes span{display:block;font-size:var(--t-s)}.icRes b{display:block;font-size:var(--t-xl);line-height:1.25}/* intérêts mis en valeur : même cadre bleu transparent dans le guide et dans les chiffres du haut */
+.icRes .plus1,.kpi.plus1{background:color-mix(in srgb,var(--c3) 13%,var(--card));border:1.5px solid color-mix(in srgb,var(--c3) 55%,transparent);color:var(--acc)}.kpi.plus1 span{color:var(--acc)}.kpi.plus1 b{font-weight:600!important}.icRes .plus1 b{font-weight:600!important}
+@media(max-width:620px){.icRes{grid-template-columns:1fr 1fr}.icRes .plus1{grid-column:1/-1}.icRes b{font-size:var(--t-l)}.icRes .plus1 b{font-size:var(--t-xl)}}
+/* titre du pactole : le champ suit la longueur du nom, le crayon reste juste à côté */
+.plab{gap:8px;font-size:var(--t-l);color:var(--ink)}.nomw{display:inline-grid;max-width:calc(100% - 48px);min-width:3em}.nomw::after,.nomw input{grid-area:1/1;font:inherit;min-width:0}.nomw::after{content:attr(data-v);visibility:hidden;white-space:pre;overflow:hidden;padding:2px 3px 2px 0}.wrap .plab .nomw input{width:100%;padding:2px 0;border:0;border-bottom:1px dashed transparent;box-shadow:none}.wrap .plab .nomw input:focus{border-bottom-color:var(--acc)}
+#nomEd{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;color:var(--acc);background:var(--bg)}#nomEd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+/* mode simple, pensé pour le téléphone : une question par écran, gros boutons, barre en bas */
+#app{max-width:520px;margin:0 auto;padding:12px 16px 0}
+.mtop{display:flex;align-items:center;min-height:36px}
+#modes{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 0}#modes button{padding:7px 6px;line-height:1.25;min-height:52px}#modes button:hover{transform:none;box-shadow:none}#modes b{display:block;font-weight:600!important}#modes small{display:block;font-size:var(--t-xs)}
+.mprog{display:flex;gap:5px;margin:8px 0 20px}.mprog i{flex:1;height:5px;border-radius:5px;background:var(--line)}.mprog i.on{background:var(--acc)}
+#mCorps h2{font-size:var(--t-xl);line-height:1.2;margin:0 0 4px}#mCorps .aide{color:var(--mut);margin:0 0 20px}
+#mCorps .card{margin-bottom:14px}
+.st{margin-bottom:18px}.st>label,.st>.lab{display:block;margin-bottom:6px}.st .mut{display:block;margin-top:5px}
+.st>div{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}.st button{height:52px;padding:0;font-size:var(--t-xl);line-height:1}.st input{height:52px;text-align:center;font-size:var(--t-l);background:var(--card)}
+.ch{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin-bottom:18px}.ch button{min-height:52px;padding:6px 4px;border-radius:14px;line-height:1.25}.ch button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--card)}.ch small{display:block;font-size:var(--t-xs)}
+.gl{margin-bottom:16px}.gl>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.gl input{padding:0;height:44px;border:0;background:none;box-shadow:none!important;accent-color:var(--k,var(--acc));cursor:pointer}
+.mbtn{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}.mbtn button,.mlarge{min-height:54px;font-size:var(--t-m)}.mlarge{width:100%}
+.mhero{text-align:center;padding:10px 0 20px}.mhero b.g{display:block;font-size:46px;line-height:1.15;color:var(--acc)}
+.mli{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 2px;min-height:60px}.mli:last-child{border:0}.mli>span{flex:1;min-width:0}.mli small{display:block;color:var(--mut);font-size:var(--t-s)}.mli:hover{transform:none;box-shadow:none}.mli::after{content:"›";color:var(--mut);font-size:var(--t-l)}
+.mleg span b{font-weight:600!important}.mleg{display:grid;gap:8px;margin-top:12px}.mleg div{display:flex;justify-content:space-between;gap:10px}
+#mNav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:18;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);padding:4px max(6px,calc((100% - 520px)/2)) calc(4px + env(safe-area-inset-bottom));box-shadow:none}
+#mNav button{display:grid;justify-items:center;gap:2px;min-height:52px;padding:5px 2px;font-size:var(--t-xs);border-radius:12px}#mNav button:hover{transform:none;box-shadow:none}#mNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#mNav button[aria-current="page"]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+body.simple #goalChip,body.simple .wrap>*:not(:where(#party,#conf,#help)){display:none!important}body.simple::before{display:none}
+body.simple .wrap{padding:0 16px;max-width:1180px}body.simple[data-vue="pact"] .wrap>#hero,body.simple[data-vue="comp"] .wrap>#comp{display:grid!important}body.simple[data-vue="pact"] #toComp{display:none}
+body.simple[data-vue="ic"] .wrap>#guide{display:grid!important}body.simple #guide>*:not(#icCard){display:none!important}
+.mret{min-height:44px;margin-bottom:12px;color:var(--acc);font-weight:600!important}.mret span,.mbas span{font-size:var(--t-l);line-height:1;margin-right:4px}.mbas{display:none}body.simple .mbas{display:block}body.simple[data-vue="ic"] .wrap,body.simple[data-vue="ic"] #app{max-width:820px}
+body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media(max-width:820px){button,select,.wrap input:not([type=checkbox]):not([type=range]){min-height:44px}.barre .outils button,.plab input{min-height:36px!important}.barre .ruban nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.barre nav button{flex:none}.check{min-height:36px}#mNav button{min-height:52px}.mli{min-height:60px}.ecl{grid-template-columns:minmax(0,1fr) auto}.ecl .axe{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<button type="button" id="goalChip" title="Modifier l'objectif"></button>
+<div id="modes"><div class="seg" role="group" aria-label="Choix du mode"><button type="button" id="mSimple"><b>Mode simple</b><small>une question à la fois</small></button><button type="button" id="mFull"><b>Mode complet</b><small>tous les réglages</small></button></div></div>
+<div id="app" hidden><div class="mtop"><b class="tot" id="mTitre">Mon épargne</b></div><div id="mCorps"></div></div>
+<nav id="mNav" aria-label="Navigation" hidden></nav>
+<div class="wrap">
+<header class="hero" id="hero"><div class="hinfo"><h1>Calculateur d'épargne</h1><div class="mut" id="status">Salaire, budget et intérêts composés, en CHF</div>
+<div class="plab"><span class="nomw" id="nomw"><input id="nom" size="1" maxlength="30" placeholder="Mon pactole" aria-label="Nom de mon épargne (modifiable)" autocomplete="off"></span><button type="button" id="nomEd" aria-label="Renommer mon épargne" title="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19z M14.5 6l3.5 3.5"/></svg></button></div><b id="pact" aria-live="polite">CHF 0</b>
+<div class="gauge"><i id="gfill"></i></div><div class="mut" id="gtxt"></div><div class="mut" id="rem"></div>
+<p class="mut addlab">Vous avez mis de côté ou retiré de l'argent ? Indiquez le montant et le mois.</p>
+<div class="coins"><input id="addAmt" type="number" min="1" placeholder="CHF" aria-label="Montant"><input type="hidden" id="mv"><div class="mp"><select id="mvM" aria-label="Mois du mouvement"></select><select id="mvY" aria-label="Année du mouvement"></select></div></div>
+<div class="coins"><button type="button" class="gold" id="addGo">Ajouter</button><button type="button" id="takeGo">Retirer</button><button type="button" class="ghost" id="snd" aria-pressed="true" aria-label="Son">🔊</button><button type="button" class="ghost" id="toComp">Envoyer vers Comparer</button></div><p class="warn" id="mvErr" role="alert"></p><button type="button" id="again" hidden>Refaire la fête</button></div>
+<div class="mbox"><canvas id="mount" role="img" aria-label="Montagne d'or qui se remplit jusqu'à l'objectif"></canvas><div class="sum" id="sum"></div></div>
+<button id="install" hidden>Installer sur mon PC</button></header>
+<div class="kpis" id="kpis"></div>
+
+<div class="barre"><div class="ruban">
+<nav role="tablist">
+<button role="tab" data-tab="guide">Guide</button>
+<button role="tab" data-tab="budget">Salaire et budget</button>
+<button role="tab" data-tab="proj">Projection</button>
+<button role="tab" data-tab="suivi">Mon épargne réelle</button>
+<button role="tab" data-tab="invest">Or et fonds</button>
+<button role="tab" data-tab="comp">Comparer</button>
+<button role="tab" data-tab="sauve">Sauvegarder</button>
+
+</nav>
+<span class="outils" role="group" aria-label="Outils"><button type="button" id="back" disabled title="Annuler le dernier changement">↶ Retour</button><button type="button" id="reset" title="Tout effacer (deux clics)">Réinitialiser</button><button type="button" id="resetNo" hidden>Non</button><button type="button" id="guideBtn" aria-pressed="false">Guide au survol</button></span></div>
+
+</div>
+
+<section id="budget" class="cols">
+<div class="stack">
+<div class="seg" id="seg" role="group" aria-label="Source du salaire"><button type="button" data-src="type">Profil-type</button><button type="button" data-src="perso">Personnalisé</button></div>
+<div class="card" id="typeCard" hidden><h2>Profil-type</h2>
+<div class="f"><label for="pjob">Métier</label><select id="pjob"><optgroup label="Avec CFC"><option value="social">Accompagnement et social</option><option value="asoins">Aide-soignant, assistant en soins</option><option value="assur">Assurances</option><option value="banque">Banque</option><option value="chauf">Chauffeur, conducteur</option><option value="coif">Coiffure</option><option value="dess">Dessin technique, géomatique</option><option value="43">Électricité du bâtiment</option><option value="70">Employé de bureau</option><option value="compta">Fiduciaire et comptabilité</option><option value="horlo">Horlogerie</option><option value="immo">Immobilier</option><option value="infocfc">Informatique</option><option value="logi">Logistique</option><option value="macon">Maçonnerie</option><option value="auto">Mécanique automobile</option><option value="meca">Mécanique industrielle</option><option value="second">Peinture, plâtrerie, second œuvre</option><option value="56">Restauration</option><option value="47">Vente au détail</option></optgroup><optgroup label="HES ou HEP"><option value="comm">Communication et marketing</option><option value="85">Enseignement</option><option value="62">Informatique, spécialiste</option><option value="71">Ingénierie et architecture</option><option value="86">Santé, spécialiste, p. ex. soins</option><option value="educ">Travail social</option></optgroup><optgroup label="Université ou EPF"><option value="pharma">Chimie et pharma</option><option value="juriste">Droit, juriste</option><option value="finance">Finance</option></optgroup><optgroup label="Sans formation"><option value="nett">Nettoyage</option></optgroup></select></div>
+<div class="two"><div class="f"><label for="page_">Âge du profil</label><select id="page_"><option>25</option><option>35</option><option>50</option></select></div>
+<div class="f"><label for="psex">Sexe</label><select id="psex"><option value="0">Homme</option><option value="1">Femme</option></select></div></div>
+<p class="big" id="profPay"></p><p class="mut" id="profTxt">Médianes OFS 2024 (Salarium) pour votre grande région.</p></div>
+<div class="card"><h2>Revenu</h2>
+<div class="f"><label for="per">Saisie du salaire</label><select id="per"><option value="y">Annuel (13e compris)</option><option value="12">Mensuel, 12 mois</option><option value="13">Mensuel, 13 mois</option></select></div>
+<div class="f"><label for="gross"><span id="grossLab">Salaire brut annuel (CHF)</span></label><input id="gross" type="number" min="0" step="any"><span class="mut" id="grossTxt"></span></div>
+<div class="two"><div class="f"><label for="canton">Canton (chef-lieu)</label><select id="canton"></select></div>
+<div class="f"><label for="age">Âge</label><input id="age" type="number" min="16" max="70"></div></div>
+<div class="two"><div class="f"><label for="lpp">LPP, votre part (%)</label><input id="lpp" type="number" step="any"></div>
+<div class="f"><label for="aanp">Accidents non prof. (%)</label><input id="aanp" type="number" step="0.1"></div></div>
+<p class="mut" id="lppTxt" style="margin:-4px 0 10px"></p>
+<div class="f"><label for="tax">Impôts par an (vide = estimation)</label><input id="tax" type="number" min="0" placeholder="auto"></div>
+</div>
+<div class="card"><h2>Dépenses par mois</h2>
+<div class="seg" id="segDep" role="group" aria-label="Montants des dépenses"><button type="button" data-dep="moi">Option 1</button><button type="button" data-dep="moi2">Option 2</button></div>
+<div class="pret" data-pret role="status"></div><p class="mut" id="depTxt"></p>
+<div class="f"><label for="prem">Assurance maladie</label><input id="prem" type="number" min="0" step="any"><span class="mut" id="premTxt"></span></div>
+<div class="two"><div class="f"><label for="rooms">Logement</label><select id="rooms"><option value="2">2 pièces</option><option value="3">3 pièces</option><option value="4">4 pièces</option></select></div>
+<div class="f"><label for="charges">Charges (CHF)</label><input id="charges" type="number" min="0" step="any"></div></div><span class="mut" id="rentTxt"></span>
+<div id="exps"></div><div class="btns"><button id="addExp">Ajouter une dépense</button><button type="button" id="depDef">Valeurs par défaut</button></div><p class="mut" id="depMsg" role="status" style="margin:8px 0 0"></p></div>
+</div>
+<div class="stack">
+<div class="card"><h2>Répartition du salaire brut</h2><p class="big" id="big"></p><div class="barWrap"><div class="barTip" id="barTip"></div><div class="bar" id="bar"></div></div><div class="scroll" id="split"></div><div id="warn"></div></div>
+<div class="card"><h2>Ce que j'épargne chaque mois</h2>
+<div class="f"><label for="capital2">J'ai déjà aujourd'hui (CHF)</label><input id="capital2" type="number" min="0" step="any"></div>
+<div class="two"><div class="f"><label for="mode">J'épargne en tout</label><select id="mode"><option value="all">Tout ce qui reste</option><option value="pct">Une part du reste (%)</option><option value="fix">Un montant fixe (CHF)</option></select></div>
+<div class="f" id="valBox"><label for="val">Valeur</label><input id="val" type="number" min="0"></div></div>
+<p class="big" id="totSave"></p>
+<h3>Partage en trois parts</h3><p class="mut" style="margin:0 0 8px">Chaque franc épargné va dans une seule part. Choisissez le 3a et le non investi : le reste va en investissement.</p><div id="partage"></div>
+<div class="f"><label for="p3a" id="p3Lab"></label><div class="mp" style="grid-template-columns:2fr 3fr"><input id="p3a" type="number" min="0" step="any"><select id="p3u" aria-label="Unité du 3e pilier 3a"><option value="chf">CHF par an</option><option value="pct">% de l'épargne</option></select></div><span class="mut" id="p3Txt"></span><p class="btns" style="margin:6px 0"><button type="button" id="p3Max">Mettre le maximum</button></p><span id="p3Eco"></span></div>
+<input type="hidden" id="type3"><label class="check t3" ><input type="checkbox" id="type3c" data-t3><span>Mon 3a est investi <span class="mut" data-t3x></span></span></label>
+<div class="f"><label for="pnon">Non investi, gardé sur un compte (% de l'épargne)</label><input id="pnon" type="number" min="0" max="100" step="any"><span class="mut" id="nonTxt"></span></div>
+<h3>Ajouter à la projection</h3><label class="check"><input type="checkbox" id="incSal"> Investissement</label>
+<label class="check" style="margin-top:6px"><input type="checkbox" id="inc3a"> 3e pilier 3a</label>
+<label class="check" style="margin-top:6px"><input type="checkbox" id="incN"> Épargne non investie</label></div>
+<div class="card"><h2>Comparer les cantons</h2><div class="scroll" id="cantons"></div></div>
+</div>
+</section>
+
+<section id="proj" class="cols" hidden>
+<div class="card"><h2>Placement</h2>
+<div class="f"><label for="capital">J'ai déjà aujourd'hui (CHF)</label><input id="capital" type="number" min="0" step="any"></div>
+<div role="group" aria-label="Ajouter chaque mois à la projection" style="margin-bottom:12px"><span class="mut">Ajouter chaque mois à la projection</span>
+<label class="check" style="margin-top:6px"><input type="checkbox" id="incSal2"><span>Investissement <span class="mut" id="salAdd"></span></span></label>
+<label class="check" style="margin-top:6px"><input type="checkbox" id="inc3a2"><span>3e pilier 3a <span class="mut" id="p3Add"></span></span></label>
+<label class="check" style="margin-top:6px"><input type="checkbox" id="incN2"><span>Épargne non investie <span class="mut" id="nonAdd"></span></span></label></div>
+<div class="two"><div class="f"><label for="rate">Rendement de l'investissement (%)</label><input id="rate" type="number" step="0.5"></div>
+<div class="f"><label for="rate3">Rendement du 3a (%)</label><input id="rate3" type="number" step="0.5"></div></div>
+<label class="check t3" style="margin:0 0 12px"><input type="checkbox" id="type3d" data-t3><span>Mon 3a est investi <span class="mut" data-t3x></span></span></label>
+<div class="f"><label for="rateN">Intérêt du compte, épargne non investie (%)</label><input id="rateN" type="number" step="0.05"></div>
+<div class="f"><label for="years">Durée (années)</label><input id="years" type="number" min="1" max="60"></div>
+<p class="mut" style="margin:-4px 0 12px">Repère : <b class="tot">7 %</b> est proche de la moyenne des actions suisses depuis 1900 (6,8 % par an, étude Pictet). CAC 40 depuis 1987 : environ 9 % avec dividendes, 5,6 % sans, en euros. Avant frais et inflation. Le passé ne garantit pas l'avenir : certaines années perdent plus de 20 %.</p>
+<p class="mut" id="note3" style="margin:-4px 0 12px"></p>
+<p class="dbl" id="dbl" style="margin:-4px 0 12px"></p>
+<div class="two"><div class="f"><label for="freq">Intérêts capitalisés</label><select id="freq"><option value="1">chaque année</option><option value="4">chaque trimestre</option><option value="12">chaque mois</option></select></div>
+<div class="f"><label for="timing">Versement</label><select id="timing"><option value="end">fin de mois</option><option value="start">début de mois</option></select></div></div>
+<div class="two"><div class="f"><label for="growth">Hausse de l'épargne par an (%)</label><input id="growth" type="number" step="0.5"></div>
+<div class="f"><label for="fees">Frais de gestion (%)</label><input id="fees" type="number" step="0.1"></div></div>
+<div class="f"><label for="infl">Inflation (%)</label><input id="infl" type="number" step="0.1"></div>
+
+<div class="f"><label for="startM">Début du plan</label><input type="hidden" id="start"><div class="mp"><select id="startM" aria-label="Début du plan, mois"></select><select id="startY" aria-label="Début du plan, année"></select></div></div>
+<div class="f"><label for="goal">Objectif (ex. fonds propres pour une maison)</label><input id="goal" type="number" min="0" step="10000"></div>
+<p class="mut">Le rendement est une hypothèse, pas une garantie. Un placement en actions peut aussi perdre de la valeur.</p></div>
+<div class="stack">
+<div class="card"><h2>Versements et intérêts</h2><div class="legend" id="c1Leg"></div><div class="chart" id="c1"></div><p id="shareTxt"></p><p id="goalTxt"></p></div>
+<div class="card"><h2>Et si le rendement change ?</h2><div class="legend" id="scLeg"></div><div class="chart" id="c2"></div></div>
+<div class="card"><h2>Tableau année par année</h2><div class="scroll" id="table"></div><p><button id="csv" hidden>Télécharger en CSV</button></p></div>
+</div>
+</section>
+
+<section id="suivi" class="cols" hidden>
+<div class="card"><h2>Faire le point</h2>
+<p class="mut">Une fois par mois, regardez votre compte et notez le <b>solde total</b> épargné. Pour un simple versement ou retrait, utilisez « Ajouter » ou « Retirer » en haut.</p>
+<div class="f"><label for="lDateM">Mois</label><input type="hidden" id="lDate"><div class="mp"><select id="lDateM" aria-label="Mois, mois"></select><select id="lDateY" aria-label="Mois, année"></select></div></div>
+<div class="f"><label for="lAmt">Solde total ce mois-là (CHF)</label><input id="lAmt" type="number" step="100" inputmode="decimal"></div>
+<div class="f"><label for="lNote">Note (facultatif)</label><input id="lNote" maxlength="60" placeholder="ex. vacances, prime"></div>
+<button id="lAdd">Enregistrer mon solde</button><p class="warn" id="lErr"></p></div>
+<div class="stack">
+<div class="card"><h2>Où j'en suis</h2><div id="etatReel"></div></div>
+<div class="card"><h2>Mes relevés</h2><div class="scroll" id="log"></div></div>
+<div class="card" id="c3card"><h2>Mon évolution</h2><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Prévu par le plan</span><span><i class="sw" style="background:var(--s3)"></i>Mes relevés</span></div><div class="chart" id="c3"></div></div>
+</div>
+</section>
+
+<section id="invest" class="cols" hidden>
+<div class="card"><h2>Épargner en or</h2>
+<p class="big">≈ 5,5 % par an</p><p>Une somme double en environ <b class="tot">13 ans</b> à ce rythme.</p>
+<p class="mut">Hausse moyenne composée du cours en francs, de septembre 1971 (environ 165 CHF l'once) à décembre 2026 (environ 3'140 CHF). Calcul indicatif, avant frais et inflation ; le résultat change beaucoup selon l'année de départ.</p>
+<div class="alert"><b>Avant d'acheter de l'or</b><ul>
+<li>Ni intérêts ni dividendes : on ne gagne que si le prix monte.</li>
+<li>Le prix peut baisser longtemps : après le pic de janvier 1980, il a reculé pendant une vingtaine d'années.</li>
+<li>Vous payez plus cher que le cours à l'achat et recevez moins à la vente, surtout sur les petites pièces et lingots.</li>
+<li>Prévoyez un coffre et une assurance : le vol est un risque réel.</li>
+<li>En Suisse, l'or d'investissement est exempt de TVA, mais il compte dans l'impôt sur la fortune.</li></ul></div>
+<p class="btns"><button type="button" id="tryGold">Essayer 5,5 % dans la projection</button></p></div>
+<div class="card"><h2>Comptes de fonds de placement</h2>
+<p class="big">≈ 6 % par an</p><p>Une somme double en environ <b class="tot">12 ans</b>, ou <b class="tot">14 ans</b> avec 1 % de frais.</p>
+<p class="mut">Portefeuille suisse 60 % actions et 40 % obligations depuis 1900 (étude Pictet), avant frais, impôts et inflation. Actions seules : 6,8 % ; obligations de la Confédération : 3,9 %. Ce n'est pas le rendement d'un fonds en particulier.</p>
+<div class="alert"><b>Avant d'ouvrir un compte de fonds</b><ul>
+<li>La valeur baisse certaines années : le capital n'est pas garanti.</li>
+<li>Les frais (TER) vont souvent de 0,5 à 2 % par an, parfois avec des frais d'achat, de dépôt et le droit de timbre.</li>
+<li>La garantie des dépôts ne couvre pas les parts de fonds. Elles forment toutefois un patrimoine séparé de la société de fonds.</li>
+<li>Comptez au moins 10 ans avant d'avoir besoin de cet argent.</li>
+<li>Les parts comptent dans l'impôt sur la fortune et les revenus versés sont imposables.</li></ul></div>
+<p class="btns"><button type="button" id="tryFund">Essayer 6 % moins 1 % de frais</button></p></div>
+</section>
+
+<section id="comp" class="stack" hidden>
+<div class="card"><h2>Comparer mes variantes</h2>
+<p>Chaque variante est comparée à une référence. <span class="pm plus">+</span> elle fait mieux, <span class="pm moins">−</span> elle fait moins bien.</p>
+<div class="cmpTop"><div class="f"><label for="cmpRef">Référence</label><select id="cmpRef"></select></div>
+<div class="f"><label for="scName">Garder ma situation actuelle comme variante</label><div class="ligne"><input id="scName" maxlength="30" placeholder="Nom, ex. Lausanne, 2 pièces"><button id="scSave">Enregistrer</button></div></div></div>
+<div class="chips" id="cmpChips" role="group" aria-label="Variantes affichées"></div><p class="mut" id="scMsg" role="status"></p></div>
+<div class="seg trois" id="cmpVue" role="group" aria-label="Affichage de la comparaison"><button type="button" data-vuec="res">Résumé</button><button type="button" data-vuec="gra">Graphiques</button><button type="button" data-vuec="det">Détail</button></div>
+<div class="stack" data-c="res"><div class="card"><h2>Tableau récapitulatif</h2><p class="mut"><b class="tot">★</b> marque la meilleure valeur de chaque colonne.</p><div class="scroll" id="recap" style="max-height:none"></div></div>
+<div class="cmpCards" id="cmpCards"></div></div>
+<div class="stack" data-c="gra">
+<div class="card"><h2>Capital final</h2><div class="legend"><span><i class="sw" style="background:var(--gr)"></i>Déposé</span><span><i class="sw" style="background:var(--s1)"></i>Intérêts</span></div><div class="hb" id="gCap"></div></div>
+<div class="card"><h2>Où va le salaire brut</h2><div class="legend" id="gCatLeg"></div><div class="hb" id="gCat"></div></div>
+<div class="card"><h2>Écart par mois avec la référence</h2><p class="mut">En bleu : mieux que la référence. En gris : moins bien.</p><div class="hb" id="gEc"></div></div>
+<div class="card"><h2>Capital dans le temps</h2><p class="mut">Toutes les variantes sont projetées sur la durée choisie dans « Projection ».</p><div class="legend" id="compLeg"></div><div class="chart" id="c4"></div></div></div>
+<div class="stack" data-c="det"><div class="card"><h2>Détail par catégorie</h2><p class="mut">Montants en CHF. Sous chaque montant : l'écart avec la référence.</p><div class="scroll" id="scTable" style="max-height:none"></div><p><button id="csv2" hidden>Exporter la comparaison en CSV</button></p></div></div>
+<div class="card"><h2>Comparer avec quelqu'un</h2>
+<p class="mut">Le code contient votre salaire, vos dépenses et votre capital. Ne l'envoyez qu'à une personne de confiance.</p>
+<div class="cmpTop"><div class="f"><label for="scCode">Code reçu</label><div class="ligne"><input id="scCode"><button id="scImport">Ajouter</button></div></div><p style="align-self:end"><button id="scCopy">Copier le code de ma situation</button></p></div><p class="mut" id="scMsg2" role="status"></p></div>
+</section>
+
+<section id="sauve" class="stack" hidden>
+<div class="card" id="backup"><h2>Mon projet : exporter et importer</h2>
+<p class="mut">Tout le projet : réglages, historique et situations. Un navigateur peut être vidé, gardez une copie. Le code et le fichier contiennent votre salaire.</p>
+<p class="btns"><button type="button" id="bkSave" class="gold" hidden>Exporter (fichier)</button><button type="button" id="csvAll" hidden>Exporter en CSV</button></p>
+<div class="f"><label for="bkFile">Importer un fichier (remplace les données actuelles)</label><input id="bkFile" type="file" accept=".json,application/json"></div>
+<p class="btns"><button type="button" id="prCopy">Copier le code du projet</button></p>
+<div class="f"><label for="prCode">Code d'un projet</label><input id="prCode" autocomplete="off"></div>
+<p class="btns"><button type="button" id="prLoad">Importer ce code</button><button type="button" id="bkUndo" hidden>Revenir aux données d'avant</button></p><p class="mut" id="bkMsg" role="status"></p></div>
+</section>
+
+<section id="guide" class="stack" hidden>
+<div class="card"><h2>Bienvenue</h2>
+<p>Cette application estime ce qu'il vous reste de votre salaire en Suisse romande, puis ce que cette épargne peut devenir avec les intérêts composés.</p>
+<ol>
+<li><b>Salaire et budget :</b> votre salaire, votre canton, votre âge et vos dépenses.</li>
+<li><b>Projection :</b> un rendement, une durée et un objectif.</li>
+<li><b>Mon épargne réelle :</b> le montant atteint, noté chaque mois.</li>
+<li><b>Comparer :</b> les + et les − de chaque variante, par catégorie.</li>
+<li><b>Sauvegarder :</b> une copie de votre projet.</li></ol>
+<p>Le <b>mode simple</b>, tout en haut de la page, pose une question à la fois. Il s'ouvre d'office et utilise les mêmes données que le mode complet.</p>
+<p><b>Mon pactole</b>, en haut de la page : ajoutez ou retirez des sous, mois par mois, et regardez la montagne d'or évoluer.</p>
+<p>Besoin d'explications ? Activez <b>Guide au survol</b>, puis passez la souris sur un champ, un chiffre ou un graphique (ou touchez-le).</p>
+<p class="btns"><button type="button" class="gold" id="goSimple">Commencer en mode simple</button><button type="button" id="goStart">Régler moi-même en mode complet</button></p></div>
+<div class="card" id="icCard"><h2>Les intérêts composés&nbsp;: l'effet boule de neige</h2>
+<p>Vos intérêts restent placés et rapportent à leur tour. Touchez un chiffre bleu pour le changer :</p>
+<p class="phrase">Je place <select id="ic_c" aria-label="Somme de départ"><option value="0">CHF 0</option><option value="1000">CHF 1’000</option><option value="5000">CHF 5’000</option><option value="10000" selected>CHF 10’000</option><option value="20000">CHF 20’000</option><option value="50000">CHF 50’000</option><option value="100000">CHF 100’000</option></select> au départ, puis <select id="ic_m" aria-label="Versé chaque mois"><option value="0">CHF 0</option><option value="50">CHF 50</option><option value="100">CHF 100</option><option value="200" selected>CHF 200</option><option value="300">CHF 300</option><option value="500">CHF 500</option><option value="1000">CHF 1’000</option><option value="2000">CHF 2’000</option></select> par mois, pendant <select id="ic_y" aria-label="Durée"><option value="5">5 ans</option><option value="10">10 ans</option><option value="15">15 ans</option><option value="20">20 ans</option><option value="25">25 ans</option><option value="30" selected>30 ans</option><option value="35">35 ans</option><option value="40">40 ans</option></select> à <select id="ic_r" aria-label="Rendement par an"><option value="1">1 %</option><option value="2">2 %</option><option value="3">3 %</option><option value="4">4 %</option><option value="5">5 %</option><option value="6">6 %</option><option value="7" selected>7 %</option><option value="8">8 %</option></select> par&nbsp;an.</p>
+<div class="icRes" id="icRes" aria-live="polite"></div>
+<div class="mleg" id="icLeg" style="margin:0 0 14px"></div>
+<div class="chart" id="icG"></div>
+<h3>Et si vous retiriez les intérêts chaque année ?</h3><div class="hb" id="icB"></div>
+<p class="mut" style="margin-top:12px">Exemple sans frais, impôts ni inflation. Le rendement n'est pas garanti et peut être négatif.</p>
+<button type="button" class="gold mlarge mbas" data-mret><span aria-hidden="true">‹</span> Retour au résultat</button></div>
+<div class="card"><h2>Ce qui est pris en compte</h2><p>Cotisations sociales fédérales et cantonales, LPP au minimum légal, assurance accidents, impôts d'une personne seule, prime maladie et loyer moyens du canton.</p>
+<h2>Ce qui ne l'est pas</h2><p>Couple et enfants, impôt sur la fortune et sur les gains, commune autre que le chef-lieu, déductions personnelles, subsides à l'assurance maladie, impôt à la source. Les résultats sont des estimations, pas un conseil financier.</p></div>
+</section>
+
+<div id="help" role="tooltip" hidden></div>
+<canvas id="conf" aria-hidden="true" hidden></canvas>
+<div id="party" role="alertdialog" aria-labelledby="pTitle" hidden><h2 id="pTitle">Objectif atteint !</h2><p id="pTxt"></p><button type="button" class="gold" id="pClose">Merci !</button></div>
+<p class="mut">Fait par Fabian Ding avec Claude IA.</p>
+<h2 style="margin:18px 0 0">Informations générales</h2>
+<p class="mut">Estimations pour une personne seule, sans enfant, sans confession, au chef-lieu. Impôts fédéral, cantonal et communal : taux de la statistique 2025 de l'Administration fédérale des contributions, repris par KPMG et la CVCI (2026). Vaud : simulation KPMG avec la baisse de 12 % de l'impôt cantonal, valable dès 2027. Autres cantons : ajustés au niveau 2026 selon swisstaxmap.ch ; les changements cantonaux et communaux de 2027 ne sont pas compris. Moins précis sous 50'000 CHF. Profils-types : salaires médians 2024 de l'OFS (Salarium). Primes moyennes OFSP 2027, tous modèles et franchises. Loyers moyens OFS 2024 par canton, sans les charges (un nouveau bail coûte souvent plus). Charges et autres dépenses : valeurs d'exemple. Cotisations, seuils LPP et 3a 2027. Subsides maladie non comptés. L'impôt sur la fortune et sur les revenus des placements n'est pas compté. Ceci n'est pas un conseil financier.</p>
+<p class="mut">Or et fonds : informations générales, pas un conseil en placement. Le passé ne garantit pas l'avenir. Sources : Pictet Wealth Management (1900–2025), Swiss Life et cours en francs (or), moneyland.ch (frais).</p>
+<p class="mut">Confidentialité : vos saisies sont enregistrées dans votre navigateur. Cette page n'ajoute ni publicité ni mesure d'audience. Les polices viennent de Google Fonts (police de repli quand Bahnschrift n'est pas installée).</p>
+</div>
+<script>
+const G=[50000,60000,80000,100000,125000,150000,250000,500000]; /* salaires bruts ; t = impôts par an d'une personne seule */
+const C={
+VD:{r:[1198,1477,1807],n:"Vaud (Lausanne)",t:[3800,6666,11312,16000,22850,30540,67300,171900],x:0.09,a:543.5,y:382.1},
+GE:{r:[1218,1483,1744],n:"Genève",t:[3707,5734,10150,15033,21869,29150,63316,157164],x:0.029,a:610.6,y:453},
+FR:{r:[1074,1299,1539],n:"Fribourg",t:[4940,7081,11433,16441,23177,30783,67131,151413],a:465.5,y:318.1},
+NE:{r:[888,1024,1303],n:"Neuchâtel",t:[5861,8149,12866,18083,25404,33425,70411,158925],a:558.8,y:377.6},
+VS:{r:[1028,1260,1459],n:"Valais (Sion)",t:[3942,5651,9758,14605,21792,30243,67282,157685],x:0.1,a:460.9,y:310.1},
+JU:{r:[864,926,1128],n:"Jura (Delémont)",t:[4352,6228,10588,15531,22495,30303,64952,157552],a:551,y:346.1}};
+const DEF={canton:"VD",per:"y",gross:85000,age:30,lpp:"",aanp:1.2,p3a:0,p3u:"chf",tax:"",prem:"",rooms:"2",charges:150,exps:[["Loyer (hors charges)",""],["Alimentation",500],["Transports",200],["Téléphone et internet",100],["Loisirs",300],["Vacances",200],["Divers",250]],mode:"all",val:80,incSal:true,inc3a:true,capital:0,rate:7,rate3:7,type3:"inv",pnon:0,rateN:0.1,incN:true,years:30,freq:"12",timing:"end",growth:1,nom:"",fees:0.3,infl:1,start:"2027-01",goal:200000,tab:"guide",log:[],scen:[],src:"perso",pjob:"70",page_:"35",psex:"0",own:null,dep:"moi",listes:{},mute:false};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fmt=n=>(n<0?"−":"")+Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"’");
+const chf=n=>"CHF "+fmt(n);
+const num=(v,d=0)=>v===""||v==null||isNaN(+v)?d:+v;
+/* deux jeux de dépenses (option 1, option 2) : celui affiché est dans S, l'autre dans S.listes */
+const DEPS=["moi","moi2"],DEPK=["exps","charges","prem","rooms"];
+function listesOk(s){const L={},ok=l=>l&&Array.isArray(l.exps)&&l.exps.length&&l.exps.every(Array.isArray);
+ const lire=l=>({exps:l.exps.slice(0,40),charges:l.charges??"",prem:l.prem??s.prem,rooms:["2","3","4"].includes(String(l.rooms))?String(l.rooms):s.rooms});
+ for(const k of ["ex",...DEPS])if(k!==s.dep&&ok(s.listes?.[k]))L[k]=lire(s.listes[k]);
+ /* anciens formats : une seule liste personnelle (autre), puis une liste « exemple » (ex) */
+ const vieux=s.dep==="moi"?"ex":"moi";if(s.dep!=="moi2"&&!L[vieux]&&ok(s.autre))L[vieux]=lire(s.autre);
+ if(s.dep==="ex"){if(L.moi&&(L.moi.charges!==""||L.moi.exps.some(e=>e[1]!==""))){L.ex=lire(s);Object.assign(s,L.moi)}delete L.moi;s.dep="moi"}
+ if(L.ex){const txt=l=>JSON.stringify([l.exps.map(e=>[].concat(e).map(String)),String(l.charges)]),libre=s.dep==="moi"?"moi2":"moi";
+  /* un exemple modifié à la main n'est pas perdu : il va dans l'option libre */
+  if(!L[libre]&&(txt(L.ex)!==txt(DEF)||["prem","rooms"].some(k=>String(L.ex[k])!==String(DEF[k])&&String(L.ex[k])!==String(s[k]))))L[libre]=L.ex;delete L.ex}
+ return L}
+function clean(o){const s=Object.assign(structuredClone(DEF),o&&typeof o==="object"?o:{});if(!Object.hasOwn(C,s.canton))s.canton="VD";if(!["2","3","4"].includes(String(s.rooms)))s.rooms="2";if(!["y","12","13"].includes(s.per))s.per="y";if(s.p3u!=="pct")s.p3u="chf";if(s.type3!=="cpt")s.type3="inv";if(o&&typeof o==="object"&&o.rate3==null)s.rate3=s.rate;if(!Array.isArray(s.exps))s.exps=structuredClone(DEF.exps);if(s.dep!=="ex"&&!DEPS.includes(s.dep))s.dep="moi";s.listes=listesOk(s);delete s.autre;if(o&&!o.rooms&&s.exps[0]){if(+s.exps[0][1]===900)s.exps[0][1]="";s.exps[0][0]="Loyer (hors charges)"}s.log=Array.isArray(s.log)?s.log.filter(e=>e&&/^\d{4}-\d{2}$/.test(e.d)&&isFinite(e.a)):[];s.exps=(Array.isArray(s.exps)?s.exps:[]).filter(Array.isArray).slice(0,40);
+ s.scen=(Array.isArray(s.scen)?s.scen:[]).filter(x=>x&&x.d&&typeof x.d==="object").slice(0,5).map(x=>({name:String(x.name||"Sans nom").slice(0,30),d:x.d}));return s}
+let S;try{S=clean(JSON.parse(localStorage.getItem("epargne-v1")))}catch(e){S=clean()}
+
+function taxOf(g,c){const t=C[c].t;const P=[[18000,0],[40000,t[0]*.55],...G.map((x,i)=>[x,t[i]])];if(g<=18000)return 0;let i=1;while(i<P.length-1&&g>P[i][0])i++;const[a,u]=P[i-1],[b,v]=P[i];return u+(v-u)*(g-a)/(b-a)}
+const mult=p=>p==="12"?12:p==="13"?13:1;
+const avgRent=c=>C[c].r[(+S.rooms||2)-2];
+const avgPrem=c=>num(S.age,30)<=25?C[c].y:C[c].a;
+const lppAuto=a=>a<25||a>65?0:a<35?3.5:a<45?5:a<55?7.5:9;
+function budget(c=S.canton){
+ const g=Math.max(0,num(S.gross))*mult(S.per),age=num(S.age,30);
+ const coord=g>=23040?Math.min(Math.max(g-26880,3840),65280):0;
+ /* après 65 ans : franchise AVS de 16'800, plus de chômage ; x = cotisation cantonale du salarié (PC familles VD, maternité GE, allocations VS) */
+ const avs=age>65?Math.max(0,g-16800):g,cot=avs*(.053+(C[c].x||0)/100)+Math.min(g,148200)*((age>65?0:.011)+num(S.aanp)/100)+coord*num(S.lpp,lppAuto(age))/100;
+ /* plafond 3a par an : 7'373 avec une caisse de pension ; sinon 20 % du revenu (salaire sous le seuil LPP) */
+ const cap=g>=23040?7373:Math.max(0,(g-cot)*.2);
+ const prem=num(S.prem,avgPrem(c));
+ const rent=num(S.exps[0]?.[1],avgRent(c))+num(S.charges),other=S.exps.slice(1).reduce((s,e)=>s+num(e[1]),0),nourri=S.exps.slice(1).reduce((s,e)=>s+(/aliment|nourriture|courses/i.test(e[0])?num(e[1]):0),0);
+ const impot=p=>S.tax!==""&&c===S.canton?num(S.tax):taxOf(Math.max(0,g-p),c);
+ const epargne=r=>S.mode==="fix"?num(S.val):S.mode==="pct"?Math.max(0,r)*Math.min(100,num(S.val))/100:Math.max(0,r);
+ const libre=p=>(g-cot-impot(p))/12-prem-rent-other; /* reste par mois avant le 3a */
+ const enPct=S.p3u==="pct",voulu=Math.max(0,num(S.p3a)),tot12=p=>Math.max(0,12*epargne(libre(p)));
+ /* l'épargne totale se partage : une partie en 3a (plafond légal), une partie non investie, le reste en investissement, jamais deux fois.
+    le 3a baisse l'impôt, donc on répète jusqu'à l'équilibre */
+ let p3=0;for(let i=0;i<40;i++){const t=tot12(p3);p3=Math.min(cap,t,enPct?t*Math.min(100,voulu)/100:voulu)}
+ const m={cap,g:g/12,cot:cot/12,tax:impot(p3)/12,prem,rent,other,nourri,p3:p3/12};
+ m.reste=libre(p3)-m.p3;
+ m.total=tot12(p3)/12;m.cash=Math.min(m.total*Math.min(100,Math.max(0,num(S.pnon)))/100,Math.max(0,m.total-m.p3));m.save=Math.max(0,m.total-m.p3-m.cash);
+ const total=tot12(cap);m.max3=total>cap?Math.min(100,Math.ceil(cap/total*1000)/10):100; /* plafond légal, en % de l'épargne */
+ return m}
+/* impôt économisé par an grâce à un versement 3a de p francs, au barème estimé du canton */
+const eco3a=(g,p)=>Math.max(0,taxOf(g,S.canton)-taxOf(Math.max(0,g-p),S.canton));
+/* total ajouté chaque mois à la projection */
+const verse=m=>(S.incSal?m.save:0)+(S.inc3a?m.p3:0)+(S.incN?m.cash:0);
+const part3a=m=>m.total>0?m.p3/m.total*100:0;
+function simPart(cap,monthly,rate,frais=num(S.fees)){
+ const years=Math.min(60,Math.max(1,Math.round(num(S.years,30)))),f=+S.freq||12;
+ const r=(rate-frais)/100,i=Math.pow(1+r/f,f/12)-1;
+ let bal=cap,dep=bal;const bals=[bal],rows=[{y:0,add:0,dep,int:0,bal,yi:0,real:bal}];
+ for(let y=1;y<=years;y++){const c=monthly*Math.pow(1+num(S.growth)/100,y-1);const d0=dep,i0=bal-dep;
+  for(let m=0;m<12;m++){bal=S.timing==="start"?(bal+c)*(1+i):bal*(1+i)+c;dep+=c;bals.push(bal)}
+  rows.push({y,add:dep-d0,dep,int:bal-dep,yi:bal-dep-i0,bal,real:bal/Math.pow(1+num(S.infl)/100,y)})}
+ return{rows,bals}}
+/* trois placements suivis à part (investissement avec le capital de départ, 3a, argent non investi), puis additionnés */
+function simulate(m,d=0){const cpt=S.type3==="cpt",a=simPart(num(S.capital),S.incSal?m.save:0,num(S.rate)+d),b=simPart(0,S.inc3a?m.p3:0,num(S.rate3)+(cpt?0:d),cpt?0:num(S.fees)),n=simPart(0,S.incN?m.cash:0,num(S.rateN),0); /* argent sur un compte : ni frais de gestion, ni variation de marché */
+ return{inv:a.rows,p3:b.rows,cash:n.rows,bals:a.bals.map((v,i)=>v+b.bals[i]+n.bals[i]),rows:a.rows.map((x,i)=>{const o={};for(const k in x)o[k]=k==="y"?x.y:x[k]+b.rows[i][k]+n.rows[i][k];return o})}}
+
+/* graphiques SVG avec survol */
+function chart(el,labels,series,{stack,goal,marks}={}){
+ const W=Math.max(280,el.clientWidth||600),H=280,L=62,R=10,T=stack?26:10,B=26,n=labels.length;
+ const all=series.flatMap(s=>s.v).concat(goal||[],(marks||[]).map(m=>m[1]));
+ let max=Math.max(1,...all),min=Math.min(0,...all);
+ const p=Math.pow(10,Math.floor(Math.log10((max-min)/4))),step=[1,2,2.5,5,10].map(k=>k*p).find(s=>s*4>=max-min);
+ min=Math.floor(min/step)*step;max=Math.ceil(max/step)*step;
+ const X=i=>L+(W-L-R)*i/Math.max(1,n-1),Y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
+ const path=v=>v.map((y,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(y).toFixed(1)).join("");
+ let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Évolution du capital">`;
+ for(let v=min;v<=max+step/2;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${Math.abs(v)>=1e6?+(v/1e6).toFixed(2)+" M":Math.abs(v)>=1e3?+(v/1e3).toFixed(1)+" k":v}</text>`;
+ const every=Math.max(1,Math.ceil(n/(W/80)));labels.forEach((l,i)=>{if(i%every==0&&(!i||X(i)<=W-R-22))s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${i?"middle":"start"}" font-size="13" fill="var(--mut)">${esc(l)}</text>`});
+ series.forEach((se,k)=>{if(stack){const low=k?series[k-1].v:series[0].v.map(()=>0);
+   s+=`<path d="${path(se.v)}${low.map((v,i)=>"L"+X(i)+" "+Y(v)).reverse().join("")}Z" fill="${se.c}" opacity="${se.o||.35}"/>`}
+  s+=`<path d="${path(se.v)}" fill="none" stroke="${se.c}" stroke-width="2"/>`});
+ if(goal)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+ (marks||[]).forEach(([i,v])=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="var(--s3)" stroke="var(--card)" stroke-width="2"/>`);
+ if(stack){const v=series.at(-1).v.at(-1);s+=`<text class="tot" x="${W-R}" y="${Y(v)-9}" text-anchor="end" font-size="15" fill="var(--ink)">Total ${chf(v)}</text>`}
+ s+=`<line class="x" y1="${T}" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/></svg><div class="tip"></div>`;
+ el.innerHTML=s;const svg=el.firstChild,tip=el.lastChild,x=svg.querySelector(".x");
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width,i=Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*(n-1))));
+  x.setAttribute("x1",X(i));x.setAttribute("x2",X(i));x.setAttribute("visibility","visible");
+  tip.innerHTML=`<b>${esc(labels[i])}</b><br>`+series.map(se=>`<i class="sw" style="background:${se.c};opacity:${se.o?Math.max(se.o,.45):1}"></i>${se.n} : ${chf(se.tip?se.tip[i]:se.v[i])}`).join("<br>")+(marks||[]).filter(m=>m[0]===i).map(m=>`<br>Réel : ${chf(m[1])}`).join("")+(stack?`<br><b class="tot">Capital total : ${chf(series.at(-1).v[i])}</b>`:"");
+  tip.style.display="block";const tx=X(i)*b.width/W;tip.style.left=Math.max(0,tx>b.width/2?tx-tip.offsetWidth-10:tx+10)+"px";tip.style.top="10px"};
+ svg.onpointerleave=()=>{tip.style.display="none";x.setAttribute("visibility","hidden")}}
+
+const mIdx=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5)-+a.slice(5));
+const mLab=(start,i)=>{const t=+start.slice(5)-1+i;return String(t%12+1).padStart(2,"0")+"."+(+start.slice(0,4)+Math.floor(t/12))};
+let csvText="",compText="",barInfo=[];
+function hover(i){const bar=$("bar"),tip=$("barTip"),seg=i==null?null:bar.querySelector(`[data-p="${i}"]`);
+ bar.classList.toggle("on",!!seg);bar.querySelectorAll("i").forEach(e=>e.classList.toggle("hl",e===seg));
+ tip.style.visibility=i==null?"hidden":"visible";if(i==null)return;tip.textContent=barInfo[i];
+ const c=seg?seg.offsetLeft-bar.offsetLeft+seg.offsetWidth/2:0;tip.style.left=Math.max(0,Math.min(bar.offsetWidth-tip.offsetWidth,c-tip.offsetWidth/2))+"px"}
+for(const ev of["pointerover","focusin"])document.addEventListener(ev,e=>{const t=e.target.closest?.("#bar [data-p],#split [data-p]");hover(t?+t.dataset.p:null)});
+function autos(){
+ const set=(id,v,auto,txt,out)=>{const e=$(id);if(e&&auto&&document.activeElement!==e)e.value=v;if(out)$(out).textContent=auto?txt:"Montant saisi par vous. Videz le champ pour revenir à la moyenne."};
+ set("lpp",lppAuto(num(S.age,30)),S.lpp==="");
+ const g=Math.max(0,num(S.gross))*mult(S.per),co=g>=23040?Math.min(Math.max(g-26880,3840),65280):0,l=num(S.lpp,lppAuto(num(S.age,30)));
+ $("lppTxt").textContent=`LPP ${S.lpp===""?"pré-remplie selon l'âge (minimum légal)":"saisie par vous"} : ${chf(co*l/100/12)} par mois, sur un salaire assuré de ${chf(co)} par an. Accidents : ${num(S.aanp)} % du brut (valeur courante, voir votre fiche de salaire).`;
+ set("prem",avgPrem(S.canton),S.prem==="","Pré-rempli : prime moyenne du canton.","premTxt");
+ set("v0",avgRent(S.canton),S.exps[0][1]==="",`Loyer pré-rempli : moyenne cantonale d'un ${S.rooms} pièces.`,"rentTxt")}
+function render(){
+ if(S.src==="type")applyProfile();
+ syncSrc();hero();
+ if(S.src==="type")["gross","age","per"].forEach(k=>$(k).value=S[k]);
+ autos();
+ doublement();
+ hlast=etat();$("back").disabled=!hist.length;
+ const m=budget(),monthly=verse(m),sim=simulate(m),last=sim.rows.at(-1);
+ const start=/^\d{4}-\d{2}$/.test(S.start)?S.start:DEF.start,y0=+start.slice(0,4);
+ $("kpis").innerHTML=[["Versé chaque mois",chf(monthly),monthly<=0?"Rien n'est ajouté chaque mois":[S.incSal?`Investissement ${chf(m.save)}`:"",S.inc3a&&m.p3>0?`3a ${chf(m.p3)}`:"",S.incN&&m.cash>0?`compte ${chf(m.cash)}`:""].filter(Boolean).join(" + ")],["Capital après "+last.y+" ans",chf(last.bal),`En francs d'aujourd'hui : ${chf(last.real)}`],["Épargne déposée",chf(last.dep),"Capital de départ compris"],["Intérêts gagnés",chf(last.int),last.bal>0?`${Math.round(last.int/last.bal*100)} % du capital final`:""]].map((k,i)=>`<div class="card kpi${i===3?" plus1":""}"><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]}</span></div>`).join("");
+ const part=v=>last.bal>0?Math.round(v/last.bal*100):0;
+ $("sum").innerHTML=`<span class="mut">Projection à ${last.y} ans</span><b>${chf(last.bal)}</b>`+[["Départ","var(--gr)",num(S.capital)],["Investi","var(--s1)",sim.inv.at(-1).dep-num(S.capital)],...(sim.p3.at(-1).dep>0?[["3a","var(--s6)",sim.p3.at(-1).dep]]:[]),...(sim.cash.at(-1).dep>0?[["Compte","var(--c4)",sim.cash.at(-1).dep]]:[]),["Intérêts","linear-gradient(135deg,color-mix(in srgb,var(--gr) 45%,var(--card)) 50%,color-mix(in srgb,var(--s1) 45%,var(--card)) 50%)",last.int]].map(([n,c,v])=>`<div><i class="sw" style="background:${c}"></i>${n} <b>${part(v)} %</b></div>`).join("");
+ /* budget */
+ const net=m.g-m.cot-m.tax;
+ $("profPay").innerHTML=S.src==="type"?`Salaire brut par mois<b>${chf(m.g)}</b><span class="mut">13e compris, réparti sur 12 mois. Net après cotisations et impôts : ${chf(net)} par mois.</span>`:"";
+ $("grossLab").textContent=S.per==="y"?"Salaire brut annuel (CHF)":"Salaire brut par mois (CHF)";
+ $("grossTxt").textContent=S.per==="y"?`Soit ${chf(m.g)} par mois sur 12 mois.`:`Soit ${chf(m.g*12)} par an.`+(S.per==="13"?` Le budget répartit le 13e sur l'année : ${chf(m.g)} par mois.`:"");
+ /* quatre catégories, chacune avec ses postes : [nom, montant, aide] */
+ const pot=Math.min(m.save+m.cash,Math.max(0,m.reste)),cash=Math.min(m.cash,pot),inv=pot-cash,reste=Math.max(0,m.reste-pot),cpt3=S.type3==="cpt",p3l=["3e pilier 3a "+(cpt3?"sur un compte":"investi"),m.p3,"p3a"];
+ const cats=[["Dépenses obligatoires","",[["Cotisations sociales et LPP",m.cot,"p0"],["Impôts",m.tax,"tax"],["Assurance maladie",m.prem,"prem"],["Logement",m.rent,"rooms"],["Alimentation",m.nourri,"exps"]]],
+  ["Dépenses secondaires","le reste de vos dépenses",[["Transports, loisirs et autres",m.other-m.nourri,"exps"]]],
+  ["Épargne active","argent placé, qui peut monter ou baisser",[["Investissement",inv,"p6"],...(cpt3?[]:[p3l])]],
+  ["Épargne passive","argent qui reste sur un compte",[...(cpt3?[p3l]:[]),["Épargne non investie",cash,"pnon"],["Non attribué",reste,"free"]]]].map(([n,d,l])=>({n,d,l:l.filter(x=>x[1]>.5),v:l.reduce((a,x)=>a+x[1],0)}));
+ const col=i=>`var(--c${i+1})`,tot=cats.reduce((a,c)=>a+c.v,0)||1,pb=v=>m.g?(v/m.g*100).toFixed(1).replace(".",",")+" %":"–";
+ $("bar").innerHTML=cats.map((c,i)=>c.v>0?`<i data-p="${i}" style="width:${c.v/tot*100}%;background:${col(i)}">${c.v/tot>=.09?`<span style="color:var(--c${i+1}t)">${m.g?Math.round(c.v/m.g*100):0} %</span>`:""}</i>`:"").join("");
+ const lig=(t,v,a,b="")=>`<tr ${a}><td>${t}</td><td>${fmt(v)}</td><td>${fmt(v*12)}</td><td>${pb(v)}</td></tr>`;
+ $("split").innerHTML=`<table><thead><tr><th>Poste</th><th>Par mois</th><th>Par an</th><th>Du brut</th></tr></thead><tbody>`+lig("<b>Salaire brut</b>",m.g,'data-k="brut"')+cats.map((c,i)=>lig(`<i class="sw" style="background:${col(i)}"></i><b>${c.n}</b>${c.d?`<span class="mut def">${c.d}</span>`:""}`,c.v,`class="cat" data-p="${i}" data-k="cat${i}" tabindex="0"`)+c.l.map(x=>lig(x[0],x[1],`class="poste" data-p="${i}" data-k="${x[2]}"`)).join("")).join("")+lig("Net après cotisations et impôts",net,'data-k="net"')+"</tbody></table>";
+ const w=[];if(m.reste<0)w.push(`Les dépenses dépassent le revenu de ${chf(-m.reste)} par mois.`);else if(m.save+m.cash>m.reste+.5)w.push(`Le montant fixe (${chf(m.total)}) dépasse ce qui reste (${chf(m.reste+m.p3)}). La projection l'utilise quand même.`);
+ $("warn").innerHTML=w.map(t=>`<p class="warn">${t}</p>`).join("");
+ barInfo=cats.map(c=>`${c.n} : ${chf(c.v)} par mois (${pb(c.v)})`);
+ const dec=v=>(Math.round(v*10)/10).toString().replace(".",",")+" %",p3s=part3a(m),p3pc=dec(p3s),detail=m.p3>0?`Investissement ${chf(m.save)} + 3a ${chf(m.p3)}${m.cash>0?" + non investi "+chf(m.cash):""}. `:m.cash>0?`Investissement ${chf(m.save)} + non investi ${chf(m.cash)}. `:"",pcp=v=>m.total>0?v/m.total*100:0;
+ const capT=fmt(m.cap),enP=S.p3u==="pct",p3v=num(S.p3a);
+ $("p3Txt").textContent=(enP?`Soit ${chf(m.p3)} par mois, ${chf(m.p3*12)} par an.`:m.p3>0?`Soit ${chf(m.p3)} par mois, ${p3pc} de l'épargne.`:"")+(m.p3>0&&m.p3*12>m.cap-.5?(p3v<=(enP?m.max3:m.cap)?" C'est le maximum légal.":` Plafonné au maximum légal, ${capT} CHF par an.`):!enP&&p3v>m.p3*12+.5?" Limité à votre épargne totale.":"");
+ $("big").innerHTML=`Épargne par mois<b>${chf(m.total)}</b><span class="mut">${detail}${m.g?(m.total/m.g*100).toFixed(1).replace(".",","):0} % du brut, ${chf(m.total*12)} par an</span>`;
+ $("totSave").innerHTML=`Épargne totale par mois<b>${chf(m.total)}</b>`;
+ $("partage").innerHTML=[["Investissement","var(--s1)",m.save,pcp(m.save)],["3e pilier 3a "+(S.type3==="cpt"?"(compte)":"(investi)"),"var(--s6)",m.p3,p3s],["Non investi (compte)","var(--c4)",m.cash,pcp(m.cash)]].map(([n,c,v,p])=>`<div><span><i class="sw" style="background:${c}"></i>${n}</span><b>${chf(v)}</b><span class="mut">${dec(p)}</span><i class="jauge"><i style="width:${p}%;background:${c}"></i></i></div>`).join("");
+ $("nonTxt").textContent=m.cash>0?`Soit ${chf(m.cash)} par mois.${pcp(m.cash)<num(S.pnon)-.1?" Limité à ce qui reste après le 3a.":""}`:"";$("nonAdd").textContent=m.cash>0?`(${chf(m.cash)} par mois)`:"(aucun montant)";
+ $("salAdd").textContent=`(${chf(m.save)} par mois)`;$("p3Add").textContent=m.p3>0?`(${chf(m.p3)} par mois)`:"(aucun versement, à saisir dans « Salaire et budget »)";
+ const p3an=m.p3*12,vise=p3an>0?p3an:m.cap,eco=eco3a(m.g*12,vise);$("p3Max").disabled=p3an>m.cap-.5||p3v>=(enP?m.max3:m.cap);
+ $("p3Lab").textContent=S.p3u==="chf"?`3e pilier 3a (max. ${capT} CHF par an)`:m.max3<100?`3e pilier 3a (max. ${String(m.max3).replace(".",",")} %, soit ${capT} CHF par an)`:"3e pilier 3a (max. 100 % de l'épargne)";
+ if(S.p3u==="pct"&&num(S.p3a)>=100&&p3an>0&&p3an<=m.cap-.5)$("p3Txt").textContent+=` Toute l'épargne va dans le 3a, sous le maximum légal de ${capT} CHF.`;
+ $("p3Eco").innerHTML=(eco<1?"":p3an>0?`Impôts économisés : environ <b class="tot">${chf(eco)} par an</b>, soit <b class="tot">${Math.round(eco/vise*100)} %</b> du versement. `:`Avec le maximum, vous économiseriez environ <b class="tot">${chf(eco)} d'impôts par an</b>, soit <b class="tot">${Math.round(eco/vise*100)} %</b> du versement. `)+`<span class="mut">Le versement se déduit entièrement du revenu imposable. Au retrait, il est imposé une fois, à un taux réduit.${S.tax!==""&&eco>=1?" Calcul fait avec l'impôt estimé, pas avec le montant que vous avez saisi.":""}</span>`;
+ $("note3").innerHTML=S.type3==="cpt"?"3a <b>sur un simple compte</b> : 0,21 % en moyenne en octobre 2026 (moneyland.ch), sans frais de gestion. Cochez « Mon 3a est investi » s'il est placé en titres.":"3a : 7 % suppose un 3a <b>investi surtout en actions</b>, sans garantie. Un simple compte 3a rapporte bien moins : 0,21 % en moyenne en octobre 2026 (moneyland.ch).";
+ $("valBox").hidden=S.mode==="all";
+ $("cantons").innerHTML=`<table><thead><tr><th>Canton</th><th>Impôts / an</th><th>Maladie / mois</th><th>Reste / mois</th></tr></thead><tbody>`+Object.keys(C).map(c=>{const b=budget(c);return`<tr${c===S.canton?' style="font-weight:600"':""}><td>${C[c].n}</td><td>${fmt(b.tax*12)}</td><td>${fmt(b.prem)}</td><td>${fmt(b.reste)}</td></tr>`}).join("")+"</tbody></table>";
+ /* projection */
+ const labels=sim.rows.map(r=>String(y0+r.y));
+ const reach=sim.bals.findIndex(b=>b>=num(S.goal));
+ const quand=reach<0?"":MOIS[+mLab(start,reach).slice(0,2)-1].toLowerCase()+" "+mLab(start,reach).slice(3);
+ $("goalChip").innerHTML=num(S.goal)<=0?"<b>Fixer un objectif</b>":`Objectif ${chf(S.goal)}<b>${reach<0?`non atteint en ${last.y} ans`:reach===0?"déjà atteint":`<span class="v">atteint en </span>${quand}`}</b>`;
+ placeObjectif();
+ $("goalTxt").textContent=num(S.goal)<=0?"":reach<0?`Objectif de ${chf(S.goal)} non atteint sur cette durée.`:`Objectif de ${chf(S.goal)} atteint en ${quand}, soit après ${Math.floor(reach/12)} ans et ${reach%12} mois.`;
+ $("table").innerHTML=`<table><thead><tr><th>Année</th><th>Versé dans l'année</th><th>Total déposé</th><th>Intérêts de l'année</th><th>Total intérêts</th><th>Capital</th><th>En francs d'aujourd'hui</th></tr></thead><tbody>`+sim.rows.slice(1).map(r=>`<tr><td>${r.y} (${mLab(start,r.y*12-1)})</td>${[r.add,r.dep,r.yi,r.int,r.bal,r.real].map(v=>`<td>${fmt(v)}</td>`).join("")}</tr>`).join("")+"</tbody></table>";
+ csvText="Année;Versé;Total déposé;Intérêts année;Total intérêts;Capital;Valeur réelle\n"+sim.rows.slice(1).map(r=>[r.y,r.add,r.dep,r.yi,r.int,r.bal,r.real].map(Math.round).join(";")).join("\n");
+ if(S.tab==="proj"){
+ const c0=num(S.capital);
+  const f=+S.freq||12,im=Math.pow(1+(num(S.rate)-num(S.fees))/100/f,f/12)-1,ic=sim.rows.map(r=>c0*(Math.pow(1+im,12*r.y)-1));
+  /* couches empilées ; une couche vide n'est pas affichée */
+  let couches=[["Capital de départ","var(--gr)",.85,sim.rows.map(()=>c0)],["Intérêts du capital de départ","var(--gr)",.4,ic],["Investissement","var(--s1)",.85,sim.inv.map(r=>r.dep-c0)],["Intérêts de l'investissement","var(--s1)",.4,sim.inv.map((r,i)=>r.int-ic[i])],["3e pilier 3a","var(--s6)",.85,sim.p3.map(r=>r.dep)],["Intérêts du 3a","var(--s6)",.4,sim.p3.map(r=>r.int)],["Épargne non investie","var(--c4)",.95,sim.cash.map(r=>r.dep)],["Intérêts du compte","var(--c4)",.5,sim.cash.map(r=>r.int)]];
+  couches=couches.filter((k,i)=>k[3].some(v=>Math.abs(v)>.5));if(!couches.length)couches=[["Capital de départ","var(--gr)",.85,sim.rows.map(()=>0)]];
+  const cumul=sim.rows.map(()=>0);
+  chart($("c1"),labels,couches.map(([n,c,o,v])=>({n,c,o,tip:v,v:v.map((x,i)=>cumul[i]+=x)})),{stack:true,goal:num(S.goal)||null});
+  $("c1Leg").innerHTML=couches.map(([n,c,o])=>`<span><i class="sw" style="background:${c};opacity:${o}"></i>${n}</span>`).join("")+(num(S.goal)>0?'<span class="mut">Ligne pointillée : objectif</span>':"");
+  const pc=v=>Math.round(v/last.bal*100)+" %";
+  $("shareTxt").innerHTML=last.bal>0&&last.int>=0?`<b>Total après ${last.y} ans : ${chf(last.bal)}</b>, dont `+couches.map(([n,,,v])=>`${n[0]==="3"?n:n[0].toLowerCase()+n.slice(1)} ${chf(v.at(-1))} (${pc(v.at(-1))})`).join(", ")+".":"";
+  const a3=S.inc3a&&m.p3>0&&num(S.rate3)!==num(S.rate),t2=v=>String(+v.toFixed(2)).replace(".",",")+" %";
+  const sc=[[-3,"var(--s3)"],[0,"var(--s1)"],[2,"var(--s7)"]].map(([d,c])=>({n:t2(num(S.rate)+d)+(a3?` (3a : ${t2(num(S.rate3)+(S.type3==="cpt"?0:d))})`:""),c,v:simulate(m,d).rows.map(r=>r.bal)}));
+  $("scLeg").innerHTML=sc.map(s=>`<span><i class="sw" style="background:${s.c}"></i>${s.n} : ${chf(s.v.at(-1))}</span>`).join("");
+  chart($("c2"),labels,sc)}
+ if(S.tab==="comp")compare();
+ /* suivi */
+ suivi(sim,start);
+ if(simple)mMaj(m,sim);
+ majNom();majType3();majPret(m);exemple();
+}
+
+/* guide au survol */
+const pct=v=>String(v).replace(".",",")+" %",cur=()=>C[S.canton];
+/* [titre, explication, repère, à prendre en compte, pourquoi] */
+const INFO={
+per:()=>["Saisie du salaire","Total annuel, ou montant mensuel versé 12 ou 13 fois.","","Avec un 13e salaire, choisissez « 13 mois » : sinon le revenu annuel est sous-estimé.","Tous les calculs partent du salaire annuel."],
+gross:()=>["Salaire brut","Salaire avant toute déduction.","Médiane suisse 2024 à plein temps : CHF 7’024 par mois ; région lémanique CHF 6’998, Espace Mittelland CHF 6’964 (OFS).","Indiquez le brut du contrat, pas le montant versé sur le compte. Adaptez-le à votre taux d'activité.","C'est la base des cotisations, des impôts et de l'épargne."],
+canton:()=>["Canton","Canton de domicile, calculé au chef-lieu.",`${cur().n} : prime adulte ${chf(cur().a)} par mois, loyer net d'un 3 pièces ${chf(cur().r[1])}.`,"Les autres communes ont d'autres impôts, primes et loyers.","Impôts, maladie et loyer changent fortement d'un canton à l'autre."],
+age:()=>["Âge","Votre âge actuel.","Part LPP minimale : 0 % avant 25 ans, puis 3,5 %, 5 %, 7,5 % et 9 % dès 55 ans.","La prime maladie est plus basse jusqu'à 25 ans. L'âge ne change pas tout seul au fil de la projection.","Il fixe la cotisation LPP et le tarif de la prime."],
+lpp:()=>["LPP (2e pilier)","Votre part à la caisse de pension, en % du salaire assuré.",`Minimum légal à votre âge : ${pct(lppAuto(num(S.age,30)))}. L'employeur paie au moins autant.`,"Beaucoup de caisses dépassent le minimum : vérifiez votre fiche de salaire.","Elle est retenue sur le salaire et diminue ce qu'il vous reste."],
+aanp:()=>["Accidents non professionnels","Assurance contre les accidents hors travail, en % du brut.","Valeur proposée : 1,2 %.","Le taux dépend de l'assureur de l'employeur.","La retenue figure sur la fiche de salaire."],
+p3a:()=>["3e pilier 3a","Épargne retraite volontaire.","Maximum 2027 : CHF 7’373 par an avec une caisse de pension. Sans caisse de pension (salaire sous CHF 23’040) : 20 % du revenu. Indépendant sans caisse : au plus CHF 36’864 (non calculé ici).","L'argent est bloqué, sauf exceptions comme l'achat de son logement.","Le versement se déduit du revenu imposable. En %, il se calcule sur toute la part épargnée, 3a compris."],
+tax:()=>["Impôts","Impôt fédéral, cantonal et communal. Laissez vide pour l'estimation.",`${cur().n}, CHF 80’000 brut, personne seule : environ ${chf(cur().t[2])} par an.`,"Couple, enfants, fortune et déductions changent le montant. Avec un permis B, l'impôt est en général retenu à la source : reprenez le montant de votre fiche de salaire. Votre taxation fait foi.","C'est souvent l'une des plus grosses dépenses."],
+prem:()=>["Assurance maladie","Prime de l'assurance de base obligatoire, par mois.",`${cur().n}, moyenne 2027 : ${chf(cur().a)} (adulte), ${chf(cur().y)} (jeune adulte).`,"La franchise, le modèle et la caisse changent la prime. Un subside cantonal peut la réduire selon le revenu. Les complémentaires et les frais non remboursés ne sont pas compris.","Elle est obligatoire et n'est pas retenue sur le salaire."],
+rooms:()=>["Loyer","Taille du logement pour le loyer moyen.",`${cur().n}, loyer net moyen 2024 : ${chf(cur().r[0])} (2 pièces), ${chf(cur().r[1])} (3), ${chf(cur().r[2])} (4).`,"Les nouveaux baux sont souvent plus chers que la moyenne. Saisissez votre loyer si vous le connaissez.","Le logement pèse lourd dans le budget."],
+charges:()=>["Charges","Chauffage, eau et frais d'immeuble, en plus du loyer.","Valeur proposée : CHF 150, une hypothèse et non une moyenne.","Reprenez le montant de votre bail. L'électricité est souvent facturée à part.","Le loyer net ne les comprend pas."],
+exps:()=>["Autres dépenses","Vos dépenses courantes par mois. Les montants proposés sont des exemples.","Moyennes OFS 2023 par ménage (2,07 personnes, pas une personne seule) : alimentation CHF 638, transports CHF 744, loisirs et culture CHF 488, communications CHF 162.","Pensez aux dépenses annuelles (vacances, abonnements, dentiste) et divisez-les par 12.","Ce qui est dépensé ne peut pas être épargné."],
+capital2:()=>["Capital de départ","Ce que vous avez déjà mis de côté.","","Gardez une réserve disponible pour les imprévus avant de placer le reste.","Il produit des intérêts dès le premier mois."],
+incSal:()=>["Investissement","Ajoute ou non chaque mois la part de l'épargne qui va en investissement.","","Décochez pour voir ce que devient le capital de départ seul (les autres parts ont leur case).","Cela montre l'effet des versements réguliers."],
+mode:()=>["Épargne totale","Tout le reste, une part en %, ou un montant fixe.","","Placer tout le reste ne laisse aucune marge pour les imprévus.","Ce total se partage ensuite entre investissement, 3a et non investi."],
+inc3a:()=>["3a dans la projection","Ajoute vos versements 3a au capital projeté.","","Le 3a a son propre rendement, dans « Projection ». Cet argent reste bloqué.","Le 3a fait partie de votre épargne."],
+rate:()=>["Rendement","Gain annuel moyen supposé du placement.","Valeur proposée : 7 %, proche des actions suisses depuis 1900 (6,8 % par an, Pictet), avant frais. Ce n'est pas garanti ; un compte épargne rapporte bien moins.","Essayez aussi 2 à 4 %. Un placement peut perdre de la valeur.","Sur une longue durée, il change énormément le résultat."],
+rate3:()=>["Rendement du 3a","Gain annuel moyen supposé pour l'argent placé en 3a.","Valeur proposée : 7 %, comme l'investissement : cela suppose un 3a investi surtout en actions. Comptes 3a : 0,21 % en moyenne en octobre 2026 (moneyland.ch).","Mettez le taux de votre compte si votre 3a n'est pas investi en titres. Les frais de gestion sont déduits aussi.","Le 3a et l'investissement peuvent rapporter différemment."],
+years:()=>["Durée","Nombre d'années de placement.","","Plus l'horizon est court, moins un placement risqué convient.","Les intérêts composés agissent surtout avec le temps."],
+freq:()=>["Capitalisation","Rythme auquel les intérêts s'ajoutent au capital.","","L'effet est faible à côté du rendement et de la durée.","Les intérêts ajoutés produisent à leur tour des intérêts."],
+timing:()=>["Moment du versement","Début ou fin de mois.","","Au début, chaque versement rapporte un mois de plus.","Cela change légèrement le capital final."],
+growth:()=>["Hausse de l'épargne","Augmentation annuelle du montant placé.","Valeur proposée : 1 % par an.","Elle suppose que le salaire monte plus vite que les dépenses.","Les versements évoluent avec la carrière."],
+fees:()=>["Frais de gestion","Frais annuels du placement, déduits du rendement.","Valeur proposée : 0,3 %.","Vérifiez les frais totaux de votre produit.","Prélevés chaque année, ils pèsent sur la durée."],
+infl:()=>["Inflation","Hausse annuelle des prix.","Valeur proposée : 1 %.","Elle ne change pas le solde, mais ce qu'il permet d'acheter.","Elle exprime le capital futur en francs d'aujourd'hui."],
+start:()=>["Début du plan","Mois du premier versement.","","Il sert de départ au suivi réel.","Il place les années sur les graphiques."],
+goal:()=>["Objectif","Montant visé.","Pour un logement : au moins 20 % du prix en fonds propres, dont 10 % hors 2e pilier.","Ajoutez les frais d'achat (notaire, droits de mutation).","L'application indique quand vous l'atteignez."],
+lDate:()=>["Suivi : mois","Mois du montant noté.","","Un relevé par mois suffit.","Il situe le point sur la courbe."],
+lAmt:()=>["Suivi : montant","Total mis de côté à ce moment.","","Le total, pas seulement le versement du mois.","Il se compare au plan."],
+cmpRef:()=>["Référence","La variante à laquelle toutes les autres sont comparées.","","Les + et les − changent avec la référence.","Pour lire les écarts dans le sens qui vous intéresse."],
+scName:()=>["Enregistrer une situation","Garde une copie de vos réglages (5 au maximum).","","Changez ensuite un seul réglage pour comparer.","Comparer aide à décider."],
+scCode:()=>["Code de partage","Code reçu d'une autre personne.","","Un code contient des données financières : partagez-le avec prudence.","Il permet de comparer des situations."],
+brut:()=>["Salaire brut par mois","Salaire annuel divisé par 12.","","Un 13e salaire est réparti sur les 12 mois.","C'est le 100 % de la répartition."],
+p0:()=>["Cotisations sociales et LPP","AVS/AI/APG, chômage, accidents et caisse de pension.","AVS/AI/APG 5,3 % ; chômage 1,1 % jusqu'à CHF 148’200 par an. En plus : Vaud 0,09 % (PC familles), Valais 0,10 % (allocations familiales), Genève 0,029 % (maternité).","Certaines caisses ou employeurs retiennent en plus une assurance perte de gain.","Elles sont retenues avant le versement du salaire."],
+cat0:()=>["Dépenses obligatoires","Ce que vous devez payer : cotisations, impôts, assurance maladie, logement et alimentation.","","Une dépense compte comme alimentation si son nom contient « alimentation », « nourriture » ou « courses ».","C'est la part la plus difficile à réduire."],
+cat1:()=>["Dépenses secondaires","Toutes vos autres dépenses : transports, loisirs, vacances, divers.","","Certaines, comme les transports, peuvent être indispensables pour vous.","C'est souvent là qu'on peut épargner davantage."],
+cat2:()=>["Épargne active","L'argent placé : l'investissement, et le 3a s'il est investi en fonds ou en actions.","","Sa valeur peut baisser certaines années.","Sur une longue durée, c'est elle qui peut rapporter le plus."],
+cat3:()=>["Épargne passive","L'argent qui reste sur un compte : l'épargne non investie, le 3a sur un simple compte et ce que vous n'attribuez pas.","","Peu de risque, mais l'inflation peut réduire ce qu'il permet d'acheter.","Utile comme réserve pour les imprévus."],
+type3:()=>["Type de 3a","Un 3a peut être investi en titres ou rester sur un compte.","Compte 3a : 0,21 % en moyenne en octobre 2026 (moneyland.ch). 3a investi : 7 % est une hypothèse.","Changer ce choix remet le rendement du 3a à sa valeur proposée.","Il décide si le 3a compte comme épargne active ou passive."],
+pnon:()=>["Épargne non investie","La part que vous gardez sur un compte, disponible à tout moment.","Comptes d'épargne : 0,1 % en moyenne en décembre 2026 (moneyland.ch).","Souvent conseillé : garder quelques mois de dépenses en réserve. L'inflation peut réduire sa valeur.","Elle compte comme épargne passive."],
+rateN:()=>["Intérêt du compte","Taux annuel de votre compte d'épargne.","Valeur proposée : 0,1 %, moyenne suisse en décembre 2026 (moneyland.ch).","Aucun frais de gestion n'est déduit.","Il fait grandir la part non investie."],
+incN:()=>["Épargne non investie","Ajoute ou non à la projection la part gardée sur un compte.","","Décochez pour voir seulement l'argent placé.","Elle fait partie de votre épargne totale."],
+p6:()=>["Investissement","La part de votre épargne qui ne va ni en 3a ni sur un compte.","","Vérifiez sur quelques mois que ce montant est réaliste.","C'est le moteur de la projection."],
+net:()=>["Net après cotisations et impôts","Brut moins cotisations et impôts.","","Ce n'est pas le montant de la fiche de salaire : les impôts se paient à part, sauf impôt à la source.","C'est ce qui reste pour vivre et épargner."],
+free:()=>["Non attribué","Ce qui reste hors dépenses, 3a et investissement.","","C'est votre marge pour les imprévus.","Il apparaît si vous n'épargnez pas tout le reste."],
+k0:()=>["Versé chaque mois","Montant ajouté chaque mois au placement.","","Il comprend le 3a si la case est cochée.","C'est le versement utilisé pour la projection."],
+k1:()=>["Capital final","Versements et intérêts à la fin de la durée.","","Regardez aussi la valeur en francs d'aujourd'hui.","C'est le résultat principal."],
+k2:()=>["Épargne déposée","Tout ce que vous avez versé, capital de départ compris.","","Cet argent vient de vous, pas du rendement.","Pour distinguer l'effort des intérêts."],
+k3:()=>["Intérêts gagnés","Capital final moins les montants déposés.","","Ils dépendent d'un rendement supposé.","Ils montrent l'effet des intérêts composés."],
+c1:()=>["Versements et intérêts","Capital de départ, investissement, 3a et intérêts empilés.","","Gris : le capital de départ. Bleu : l'investissement. Vert : le 3a. En clair : leurs intérêts. Pointillé : l'objectif.","Pour voir la part de chaque source."],
+c2:()=>["Autres rendements","Le même plan avec 3 points de moins et 2 de plus.","","Préparez-vous au cas le moins favorable.","Le rendement réel est inconnu."],
+pjob:()=>["Profil-type","Un salaire médian réel pour un métier.","Médiane : la moitié gagne plus, la moitié gagne moins.","Votre salaire dépend aussi de la branche, de la fonction et de l'ancienneté. Calculez le vôtre sur salarium.bfs.admin.ch.","Il donne un point de départ réaliste."],
+page_:()=>INFO.pjob(),psex:()=>INFO.pjob(),
+nom:()=>["Nom de votre épargne","Touchez le titre pour le renommer, par exemple « Ma maison ».","","Ce nom est repris dans les fichiers exportés.",""],
+pact:()=>["Mon pactole","Ce que vous avez réellement mis de côté.","La montagne se remplit jusqu'à l'objectif choisi dans « Projection ».","Ajoutez ou retirez un montant : il est noté au mois choisi dans « Mon épargne réelle », et les mois suivants sont ajustés.","Voir son épargne grandir aide à tenir le plan."],
+src:()=>["Personnalisé ou profil-type","Choisissez vos propres chiffres ou un salaire médian par métier.","En revenant sur « Personnalisé », vos chiffres sont repris.","Les dépenses restent les vôtres dans les deux cas.",""],
+prCode:()=>["Code du projet","Un texte qui contient tout le projet, à copier puis coller sur un autre appareil.","","Il contient votre salaire : gardez-le pour vous.","Importer remplace les données actuelles ; « Retour » permet de revenir."],
+bkFile:()=>["Sauvegarde","Un fichier contenant toutes vos données.","Une sauvegarde après chaque grand changement, ou deux fois par an.","La restauration remplace les données actuelles. Le fichier contient votre salaire : gardez-le pour vous.","Il permet d'utiliser l'application pendant des années."],
+lNote:()=>["Suivi : note","Commentaire facultatif sur le mois.","","Notez un événement qui explique un écart : prime, grosse dépense.","Pour relire l'historique."],
+c4:()=>["Situations comparées","Le capital au fil des ans pour chaque situation enregistrée.","","Comparez en changeant un seul réglage à la fois.","Pour voir l'effet d'une décision."],
+c3:()=>["Réel contre prévu","La courbe prévue et vos montants notés.","","Un écart passager est normal avec un placement.","Pour ajuster le plan."],
+cantons:()=>["Comparer les cantons","Votre situation recalculée dans les six cantons.","","Les valeurs saisies à la main (prime, loyer) sont reprises partout.","Pour mesurer l'effet du domicile."]};
+let guideOn=false,gEl=null;
+function target(t){if(!t.closest||t.closest("nav,.outils,#help,#goStart"))return null;
+ const tr=t.closest("#split tbody tr");if(tr)return[tr,tr.dataset.k];
+ const k=t.closest("#kpis>.card");if(k)return[k,"k"+[...k.parentNode.children].indexOf(k)];
+ const ex=t.closest("#exps .exp");if(ex)return[ex,ex===ex.parentNode.firstElementChild?"rooms":"exps"];
+ const f=t.closest(".f,label.check");if(f){const i=f.matches("label")?f.querySelector("input"):f.querySelector("input,select");const k=i&&({incSal2:"incSal",inc3a2:"inc3a",incN2:"incN",type3c:"type3",type3d:"type3",capital:"capital2"}[i.id]||i.id);if(k&&INFO[k])return[f,k]}
+ if(t.closest("#goalChip"))return[$("goalChip"),"goal"];
+ if(t.closest("#hero"))return[$("hero"),"pact"];
+ if(t.closest("#seg"))return[$("seg"),"src"];
+ const card=t.closest(".card");if(card){for(const id of["c1","c2","c3","c4","cantons"])if(card.querySelector("#"+id))return[card,id];if(card.querySelector("#bar")&&t.closest("#big,#bar"))return[card,"p6"]}
+ return null}
+function showHelp(x){const h=$("help");gEl?.classList.remove("gsel");gEl=null;if(!x){h.hidden=true;return}
+ const[el,key]=x,[title,what,avg,note,why]=INFO[key]();gEl=el;el.classList.add("gsel");
+ h.innerHTML=`<b>${esc(title)}</b><p>${esc(what)}</p>`+[["Repère",avg],["À prendre en compte",note],["Pourquoi c'est pris en compte",why]].filter(r=>r[1]).map(r=>`<em>${r[0]}</em><p>${esc(r[1])}</p>`).join("");
+ h.hidden=false;const r=el.getBoundingClientRect(),vw=document.documentElement.clientWidth,w=h.offsetWidth,ht=h.offsetHeight;
+ let left=r.right+10,top=r.top;
+ if(left+w>vw-8){left=r.left-w-10}
+ if(left<8){left=Math.max(8,Math.min(r.left,vw-w-8));top=r.bottom+8;if(top+ht>innerHeight&&r.top-ht-8>0)top=r.top-ht-8}
+ else top=Math.max(8,Math.min(top,innerHeight-ht-8));
+ h.style.left=(left+scrollX)+"px";h.style.top=(top+scrollY)+"px"}
+function setGuide(on){guideOn=on;document.body.classList.toggle("guiding",on);$("guideBtn").setAttribute("aria-pressed",on);$("guideBtn").textContent=on?"Guide activé":"Guide au survol";if(!on)showHelp(null)}
+for(const ev of["pointerover","focusin","click"])document.addEventListener(ev,e=>{if(guideOn&&!e.target.closest?.("#guideBtn"))showHelp(target(e.target))});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setGuide(false)});
+$("guideBtn").onclick=()=>{setGuide(!guideOn);if(guideOn&&S.tab==="guide"){tab("budget");save()}};
+$("goStart").onclick=()=>{tab("budget");save()};
+
+/* profils-types : Salarium 2024, [25 h, 25 f, 35 h, 35 f, 50 h, 50 f] × [quartile 25, médiane, quartile 75] */
+const PROF={"1_71":[[6167,7049,8123],[5743,6563,7564],[7035,8040,9265],[6550,7486,8627],[7984,9125,10516],[7435,8497,9792]],"1_62":[[6971,8102,9531],[6598,7668,9021],[8747,10166,11959],[8279,9621,11319],[9975,11592,13637],[9440,10971,12907]],"1_85":[[6656,7409,8254],[6280,6991,7788],[7489,8337,9287],[7067,7866,8763],[8421,9375,10443],[7946,8846,9854]],"1_86":[[6965,7753,8636],[6572,7315,8149],[7836,8723,9718],[7394,8231,9169],[8812,9809,10927],[8315,9256,10311]],"1_70":[[6014,6873,7920],[5600,6400,7375],[6859,7839,9034],[6387,7300,8412],[7785,8898,10254],[7249,8285,9548]],"1_47":[[4847,5438,6133],[4444,4985,5622],[5300,5945,6705],[4859,5451,6148],[5685,6377,7192],[5212,5847,6594]],"1_43":[[5936,6444,7040],[5437,5902,6448],[6684,7255,7926],[6121,6645,7259],[7073,7678,8388],[6478,7032,7682]],"1_56":[[4740,5318,5997],[4346,4875,5498],[5183,5814,6557],[4752,5330,6012],[5559,6236,7033],[5097,5717,6448]],"2_71":[[6229,7119,8204],[5800,6629,7639],[7105,8120,9357],[6616,7561,8713],[8064,9216,10621],[7509,8582,9890]],"2_62":[[7123,8278,9738],[6741,7834,9217],[8937,10386,12219],[8458,9830,11564],[10191,11844,13933],[9645,11209,13187]],"2_85":[[6504,7240,8066],[6137,6832,7611],[7318,8147,9075],[6906,7687,8563],[8230,9161,10205],[7765,8644,9630]],"2_86":[[6806,7576,8440],[6422,7149,7964],[7658,8525,9496],[7226,8044,8961],[8611,9586,10679],[8126,9045,10076]],"2_70":[[6074,6941,7999],[5656,6464,7449],[6928,7918,9124],[6451,7373,8496],[7863,8986,10356],[7322,8368,9643]],"2_47":[[4731,5307,5985],[4337,4865,5487],[5173,5803,6544],[4742,5320,6000],[5548,6224,7019],[5087,5706,6435]],"2_43":[[5846,6347,6933],[5354,5812,6350],[6582,7145,7806],[6028,6544,7149],[6965,7561,8260],[6379,6925,7565]],"2_56":[[4626,5190,5853],[4242,4758,5366],[5058,5674,6400],[4638,5202,5867],[5426,6086,6864],[4974,5580,6293]],"1_dess":[[5443,6220,7168],[5068,5792,6675],[6208,7095,8176],[5781,6607,7613],[7046,8053,9280],[6561,7499,8641]],"2_dess":[[5497,6282,7240],[5119,5850,6742],[6270,7166,8258],[5838,6673,7690],[7117,8133,9373],[6627,7574,8728]],"1_infocfc":[[5177,6017,7078],[4900,5695,6699],[6496,7549,8881],[6148,7145,8406],[7407,8609,10127],[7011,8148,9585]],"2_infocfc":[[5289,6147,7232],[5006,5818,6844],[6637,7713,9074],[6281,7300,8588],[7568,8795,10347],[7163,8324,9793]],"1_banque":[[5827,6765,7935],[5225,6066,7114],[7147,8297,9731],[6408,7439,8725],[8380,9728,11410],[7513,8722,10230]],"2_banque":[[5279,6128,7188],[4733,5494,6444],[6474,7516,8815],[5804,6738,7903],[7591,8812,10336],[6805,7901,9267]],"1_finance":[[7875,9142,10723],[7060,8196,9613],[9657,11212,13150],[8658,10052,11790],[11323,13146,15419],[10152,11786,13824]],"2_finance":[[7133,8281,9713],[6395,7425,8708],[8748,10156,11912],[7843,9105,10680],[10257,11908,13967],[9196,10676,12522]],"1_assur":[[5505,6392,7497],[4936,5730,6721],[6752,7839,9194],[6053,7028,8243],[7917,9191,10780],[7098,8240,9665]],"2_assur":[[4987,5790,6791],[4471,5191,6088],[6116,7100,8328],[5483,6366,7467],[7171,8325,9765],[6429,7464,8755]],"1_asoins":[[5097,5674,6320],[4809,5354,5964],[5735,6384,7111],[5411,6024,6710],[6449,7179,7997],[6085,6774,7546]],"2_asoins":[[4981,5544,6176],[4700,5232,5828],[5604,6238,6949],[5288,5886,6557],[6302,7015,7815],[5946,6619,7374]],"1_social":[[5416,6029,6716],[5111,5689,6338],[6094,6784,7557],[5750,6401,7131],[6853,7629,8498],[6466,7198,8019]],"2_social":[[5293,5892,6563],[4994,5560,6193],[5955,6629,7385],[5619,6255,6968],[6697,7455,8305],[6319,7034,7836]],"1_educ":[[6327,7043,7846],[5970,6646,7403],[7119,7924,8828],[6717,7477,8330],[8005,8911,9927],[7553,8408,9367]],"2_educ":[[6183,6882,7667],[5834,6494,7234],[6957,7744,8627],[6564,7307,8140],[7823,8708,9701],[7381,8217,9153]],"1_juriste":[[8192,9363,10789],[7628,8718,10047],[9344,10679,12307],[8701,9944,11459],[10606,12121,13968],[9876,11287,13007]],"2_juriste":[[8274,9456,10897],[7704,8805,10147],[9437,10786,12430],[8788,10043,11574],[10712,12242,14108],[9974,11399,13137]],"1_pharma":[[9160,10193,11383],[8216,9143,10210],[10285,11445,12781],[9225,10265,11464],[11377,12660,14138],[10204,11355,12681]],"2_pharma":[[9075,10099,11278],[8139,9058,10115],[10189,11339,12663],[9139,10170,11357],[11271,12543,14007],[10109,11250,12563]],"1_compta":[[6092,6962,8023],[5672,6483,7471],[6948,7941,9151],[6470,7395,8521],[7887,9013,10387],[7344,8393,9672]],"2_compta":[[6153,7032,8103],[5729,6548,7546],[7018,8021,9243],[6535,7468,8607],[7965,9103,10491],[7417,8477,9769]],"1_immo":[[5721,6470,7322],[5300,5994,6783],[6923,7829,8861],[6413,7253,8208],[7780,8798,9957],[7207,8150,9223]],"2_immo":[[5538,6263,7087],[5130,5801,6565],[6701,7578,8576],[6207,7020,7944],[7530,8516,9637],[6975,7889,8927]],"1_macon":[[5962,6472,7070],[5460,5927,6475],[6712,7286,7960],[6147,6673,7290],[7103,7711,8423],[6505,7062,7714]],"2_macon":[[5871,6373,6963],[5377,5837,6377],[6610,7176,7839],[6054,6572,7179],[6995,7593,8295],[6406,6954,7597]],"1_second":[[5775,6269,6848],[5289,5741,6272],[6501,7058,7710],[5954,6464,7061],[6880,7469,8159],[6301,6840,7473]],"2_second":[[5687,6174,6744],[5208,5654,6177],[6403,6951,7593],[5864,6366,6954],[6775,7355,8035],[6205,6736,7359]],"1_auto":[[5617,6301,7107],[5150,5777,6516],[6142,6890,7770],[5631,6317,7124],[6588,7390,8335],[6040,6775,7641]],"2_auto":[[5482,6150,6936],[5026,5638,6359],[5994,6724,7584],[5496,6165,6953],[6430,7212,8134],[5895,6612,7457]],"1_meca":[[5686,6327,7066],[5100,5675,6338],[6384,7104,7934],[5726,6372,7116],[7062,7859,8776],[6334,7049,7871]],"2_meca":[[5633,6269,7000],[5052,5622,6279],[6325,7038,7860],[5673,6313,7050],[6996,7786,8694],[6275,6983,7798]],"1_horlo":[[5663,6301,7037],[5079,5652,6312],[6358,7075,7901],[5703,6346,7087],[7033,7826,8740],[6308,7020,7839]],"2_horlo":[[5610,6243,6972],[5032,5599,6253],[6299,7010,7828],[5650,6287,7021],[6968,7754,8659],[6249,6954,7766]],"1_chauf":[[5485,6153,6939],[5029,5641,6362],[5997,6727,7587],[5498,6168,6956],[6433,7216,8138],[5898,6616,7461]],"2_chauf":[[5353,6005,6772],[4908,5505,6209],[5853,6566,7405],[5366,6019,6789],[6278,7042,7942],[5756,6456,7282]],"1_logi":[[5221,5856,6605],[4786,5369,6055],[5708,6403,7222],[5233,5871,6621],[6123,6868,7746],[5613,6297,7102]],"2_logi":[[5095,5715,6446],[4671,5240,5910],[5571,6249,7048],[5108,5729,6462],[5975,6703,7560],[5478,6145,6931]],"1_coif":[[4778,5489,6288],[4443,5104,5847],[5401,6204,7107],[5022,5769,6609],[6141,7054,8081],[5710,6559,7514]],"2_coif":[[4592,5276,6043],[4270,4906,5619],[5191,5963,6831],[4827,5545,6352],[5902,6780,7767],[5488,6304,7222]],"1_nett":[[3662,4186,4823],[3410,3897,4491],[4177,4774,5502],[3890,4446,5123],[4741,5419,6244],[4415,5046,5815]],"2_nett":[[3699,4227,4872],[3444,3936,4536],[4219,4822,5557],[3929,4490,5174],[4789,5473,6307],[4459,5096,5873]],"1_comm":[[6322,7225,8326],[5887,6728,7753],[7211,8241,9497],[6714,7674,8843],[8184,9354,10779],[7621,8710,10037]],"2_comm":[[6385,7297,8409],[5945,6795,7830],[7283,8323,9592],[6782,7750,8932],[8266,9447,10887],[7697,8797,10137]]};
+function applyProfile(){
+ const reg=["FR","NE","JU"].includes(S.canton)?2:1,age=+S.page_||35,key=reg+"_"+S.pjob;if(!PROF[key])S.pjob="70";
+ const[lo,med,hi]=PROF[reg+"_"+S.pjob][Math.max(0,[25,35,50].indexOf(age))*2+(+S.psex?1:0)];
+ S.per="y";S.gross=med*12;S.age=age;S.lpp="";S.tax="";
+ $("profTxt").textContent=`${reg===1?"Région lémanique":"Espace Mittelland"} : médiane ${chf(med)} par mois, 13e compris (${chf(med*12)} par an). La moitié des salaires se situe entre ${chf(lo)} et ${chf(hi)}. Sans fonction de cadre, nationalité suisse, 40 h, entreprise de 50 employés et plus, ${age===25?2:age===35?5:10} ans de service. Source : OFS, Salarium 2024.`}
+const OWN=["per","gross","age","lpp","tax"];
+function setSrc(v){if(v===S.src)return;
+ if(v==="type")S.own=Object.fromEntries(OWN.map(k=>[k,S[k]]));else if(S.own){Object.assign(S,S.own);S.own=null}
+ S.src=v;fill();save();render()}
+/* dépenses : option 1 ou option 2 ; chaque liste est gardée, une option neuve part d'une copie de l'autre */
+const depLire=o=>structuredClone(Object.fromEntries(DEPK.map(k=>[k,o[k]])));
+function setDep(v){if(v===S.dep||!DEPS.includes(v))return;
+ S.listes[S.dep]=depLire(S);Object.assign(S,depLire(S.listes[v]||S));delete S.listes[v];S.dep=v;fill();save();render()}
+const depNom=()=>S.dep==="moi"?"l'option 1":"l'option 2";
+function depDefaut(){Object.assign(S,depLire(DEF));fill();save();render();$("depMsg").textContent=`Valeurs par défaut remises dans ${depNom()}. « Retour » annule.`}
+function syncSrc(){
+ document.querySelectorAll("#segDep button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dep===S.dep));
+ $("depMsg").textContent="";$("depTxt").textContent="Chaque option garde ses propres montants.";const t=S.src==="type";$("typeCard").hidden=!t;
+ document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.src===S.src));
+ ["per","gross","age"].forEach(k=>$(k).disabled=t)}
+
+/* pactole */
+const now=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const lastLog=()=>[...S.log].sort((a,b)=>a.d.localeCompare(b.d)).at(-1);
+const titre=()=>String(S.nom||"").trim()||"Mon pactole";
+const fichier=fin=>(String(S.nom||"").normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().replace(/^\.+/,"")||"calculateur-epargne")+fin;
+const pactole=()=>{const l=lastLog();return l?+l.a:num(S.capital)};
+let shown=null,anim,actx;
+function clink(n){if(S.mute)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();
+ for(let i=0;i<n;i++){const t=actx.currentTime+i*.055+Math.random()*.03,f=2100+Math.random()*1500;
+  [1,1.48].forEach((m,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k?.025:.05,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.25)})}}catch(e){}}
+/* les pièces volent du bouton vers la montagne (ajout) ou de la montagne vers le bouton (retrait) */
+function voler(sign,a){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const c=r=>({x:r.left+r.width/2,y:r.top+r.height/2}),bt=c($(sign>0?"addGo":"takeGo").getBoundingClientRect()),mt=c($("mount").getBoundingClientRect()),de=sign>0?bt:mt,vers=sign>0?mt:bt,n=a>=500?16:a>=100?11:7;
+ for(let i=0;i<n;i++){const el=document.createElement("i");el.className="vol";document.body.append(el);
+  const dx=(Math.random()-.5)*60,dy=(Math.random()-.5)*30,pos=(x,y,k)=>`translate(${x-9}px,${y-9}px) scale(${k})`;
+  el.animate([{transform:pos(de.x+dx/3,de.y,.6),opacity:0},{opacity:1,offset:.1},{transform:pos((de.x+vers.x)/2+dx*2,Math.min(de.y,vers.y)-60+dy,1.2),offset:.55},{transform:pos(vers.x+dx/2,vers.y+dy/2,.7),opacity:.9}],{duration:750+Math.random()*250,delay:i*45,easing:"ease-in-out",fill:"both"}).onfinish=()=>el.remove()}}
+function move(a,sign){const err=$("mvErr");err.textContent="";
+ if(!(a>0)){err.textContent="Indiquez un montant.";return}
+ const d=/^\d{4}-\d{2}$/.test($("mv").value)?$("mv").value:now(),delta=sign*a,cents=v=>Math.round(v*100)/100;
+ const sorted=[...S.log].sort((x,y)=>x.d.localeCompare(y.d)),same=sorted.find(e=>e.d===d),base=+(sorted.filter(e=>e.d<=d).at(-1)?.a??num(S.capital)),later=sorted.filter(e=>e.d>d);
+ const low=Math.min(base,...later.map(e=>+e.a));
+ if(sign<0&&a>low){err.textContent=`Retrait impossible : il n'y a que ${chf(Math.max(0,low))} à partir de ${MOIS[+d.slice(5)-1].toLowerCase()} ${d.slice(0,4)}.`;return}
+ const avant=pactole();
+ const note=[same?.note,(sign<0?"−":"+")+fmt(a)].filter(Boolean).join(", ").slice(-60);
+ S.log=sorted.filter(e=>e.d<d).concat({d,a:cents(base+delta),note},later.map(e=>({...e,a:cents(+e.a+delta)})));
+ $("addAmt").value="";save();render();voler(sign,a);if(sign<0)clink(3);
+ if(sign>0&&num(S.goal)>0&&avant<num(S.goal)&&pactole()>=num(S.goal))setTimeout(fete,700);
+ if(sign>0){clink(a>=500?14:a>=100?9:5);$("pact").classList.remove("pop");void $("pact").offsetWidth;$("pact").classList.add("pop")}}
+let confRaf=0,partyTimer;
+function fanfare(){if(S.mute)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();
+ [[523,0,.18],[659,.16,.18],[784,.32,.18],[1047,.48,.5],[784,.86,.16],[1047,1.02,.9]].forEach(([f,d,l])=>[1,1.5].forEach((m,k)=>{const t=actx.currentTime+d,o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k?.04:.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+l+.05)}))}catch(e){}}
+function finFete(){clearTimeout(partyTimer);cancelAnimationFrame(confRaf);$("party").hidden=true;$("conf").hidden=true}
+function fete(){finFete();$("pTxt").textContent=`Bravo ! « ${titre()} » (${chf(pactole())}) a atteint le sommet : ${chf(S.goal)}.`;$("party").hidden=false;$("pClose").focus({preventScroll:true});fanfare();setTimeout(()=>clink(20),1100);
+ partyTimer=setTimeout(finFete,9000);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cv=$("conf"),x=cv.getContext("2d");cv.hidden=false;const W=cv.width=innerWidth,H=cv.height=innerHeight,cols=["#da291c","#ffffff","#257de0","#f47230","#00b894","#ffcf45","#6a4ce2"];
+ const bits=Array.from({length:320},(_,i)=>{const burst=i<200,side=i%2;return{x:burst?(side?W:0):Math.random()*W,y:burst?H*.85:-Math.random()*H,vx:burst?(side?-1:1)*(2+Math.random()*W/110):Math.random()*2-1,vy:burst?-(7+Math.random()*H/55):2+Math.random()*3,a:Math.random()*6,s:.1+Math.random()*.25,c:cols[i%cols.length],coin:i%5===0,w:6+Math.random()*7}});
+ const t0=performance.now();const step=t=>{x.clearRect(0,0,W,H);
+  for(const b of bits){b.vy=Math.min(b.vy+.22,b.coin?7:3.6);b.vx*=.985;b.x+=b.vx+Math.sin(b.a)*.8;b.y+=b.vy;b.a+=b.s;const h=Math.abs(Math.cos(b.a));
+   if(b.coin){x.fillStyle="#ffcf45";x.strokeStyle="#9a6a00";x.lineWidth=1.5;x.beginPath();x.ellipse(b.x,b.y,b.w,b.w*Math.max(.15,h),0,0,7);x.fill();x.stroke()}
+   else{x.save();x.translate(b.x,b.y);x.rotate(b.a*.5);x.fillStyle=b.c;x.fillRect(-b.w/2,-b.w*h/2,b.w,Math.max(2,b.w*h*.7));x.restore()}}
+  if(t-t0<7000)confRaf=requestAnimationFrame(step);else cv.hidden=true};confRaf=requestAnimationFrame(step)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")finFete()});
+/* réinitialisation en deux clics ; « Retour » permet de revenir */
+let armed=false;
+function resetUi(){$("reset").textContent=armed?"Tout effacer ?":"Réinitialiser";$("resetNo").hidden=!armed}
+function reset(){
+ if(!armed){armed=true;resetUi();return}
+ armed=false;const{tab:t,mute}=S;S=clean();S.tab=t;S.mute=mute;shown=null;finFete();$("mvErr").textContent="";$("addAmt").value="";fill();save();tab(t);resetUi()}
+
+/* historique des changements (50 au maximum, tant que la page reste ouverte) */
+const hist=[];let hlast="",hkey=null,htime=0;
+const etat=()=>JSON.stringify({...S,tab:undefined,saved:undefined,mute:undefined});
+function noter(key){const cur=etat();if(hlast&&cur!==hlast){/* la frappe dans un même champ compte pour un seul pas */
+  if(!(key&&key===hkey&&Date.now()-htime<1500))hist.push(hlast);if(hist.length>50)hist.shift();hkey=key||null;htime=Date.now()}
+ hlast=cur;$("back").disabled=!hist.length}
+function retour(){if(!hist.length)return;const{tab:t,mute,saved}=S;S=clean(JSON.parse(hist.pop()));Object.assign(S,{tab:t,mute,saved});hlast="";hkey=null;armed=false;resetUi();finFete();$("mvErr").textContent="";fill();save();tab(t)}
+
+/* temps pour doubler une somme placée, sans nouveau versement */
+const doubler=(taux,f=1)=>taux>0?Math.log(2)/(f*Math.log(1+taux/100/f)):0;
+const an1=v=>(Math.round(v*10)/10).toString().replace(".",",")+" ans";
+function doublement(){const net=Math.round((num(S.rate)-num(S.fees))*100)/100,pc=v=>String(v).replace(".",",")+" %";
+ $("dbl").innerHTML=net>0?`Doubler une somme investie à <b class="tot">${pc(net)}</b> (frais déduits) : environ <b class="tot">${an1(doubler(net,+S.freq||12))}</b>, sans rien ajouter.<br><span class="mut">Repères : ${[2,4,6,8].map(t=>`${t} % : ${an1(doubler(t))}`).join(" · ")}</span>`:"Avec ce rendement net de frais, la somme ne double jamais."}
+/* « Mon épargne réelle » : où j'en suis, mes relevés, mon évolution */
+function suivi(sim,start){
+ const log=[...S.log].sort((a,b)=>a.d.localeCompare(b.d)),cap=num(S.capital);
+ const nom=d=>MOIS[+d.slice(5)-1]+" "+d.slice(0,4),prevu=d=>{const i=mIdx(start,d);return i<0?null:sim.bals[i]};
+ const signe=v=>(v>=0?"+ ":"− ")+chf(Math.abs(v)),der=log.at(-1);
+ $("c3card").hidden=!der;
+ if(!der){$("etatReel").innerHTML=`<p class="mut">Pas encore de relevé. Notez votre solde de ce mois pour voir si vous êtes en avance ou en retard sur votre plan.</p>`;$("log").innerHTML=`<p class="mut">Vos relevés apparaîtront ici.</p>`;return}
+ const p=prevu(der.d),e=p==null?null:+der.a-p;
+ $("etatReel").innerHTML=`<div class="stats"><div><span class="mut">Mon solde, ${nom(der.d).toLowerCase()}</span><b>${chf(+der.a)}</b></div><div><span class="mut">Le plan prévoyait</span><b>${p==null?"–":chf(p)}</b></div></div>`+(e==null?(mIdx(start,der.d)<0?`<p class="mut">Votre plan démarre en ${nom(start).toLowerCase()} : la comparaison commencera à ce moment.</p>`:""):`<p class="verdict ${e>=0?"ok":"ko"}">${Math.abs(e)<1?"Pile sur le plan.":e>0?`En avance de ${chf(e)} sur le plan.`:`En retard de ${chf(-e)} sur le plan.`}</p>`);
+ $("log").innerHTML=log.map((x,i)=>{const d=i?+x.a-+log[i-1].a:null,an=x.d.slice(0,4);return`${log[i+1]?.d.slice(0,4)!==an?`<h3 class="annee">${an}</h3>`:""}<div class="releve"><div><span class="mut">${nom(x.d)}</span><b>${chf(+x.a)}</b>${x.note?`<span class="mut">${esc(x.note)}</span>`:""}</div>${d==null?`<span class="mut">Premier relevé</span>`:`<span class="${d>=0?"ok":"ko"}">${signe(d)}</span>`}<button data-del="${x.d}" aria-label="Supprimer le relevé de ${nom(x.d)}" title="Supprimer">×</button></div>`}).reverse().join("");
+ if(S.tab!=="suivi")return;
+ const o=Math.min(0,mIdx(start,log[0].d)),len=Math.max(13,mIdx(start,der.d)-o+7),mois=[],v=[];
+ for(let k=0;k<len&&k+o<sim.bals.length;k++){const t=+start.slice(5)-1+k+o,y=+start.slice(0,4)+Math.floor(t/12);mois.push(String((t%12+12)%12+1).padStart(2,"0")+"."+y);v.push(k+o<0?cap:sim.bals[k+o])}
+ chart($("c3"),mois,[{n:"Prévu",c:"var(--s1)",v}],{marks:log.map(x=>[mIdx(start,x.d)-o,+x.a]).filter(m=>m[0]>=0&&m[0]<mois.length)})}
+function hero(){const v=pactole(),g=num(S.goal),p=g>0?Math.max(0,v/g):Math.max(0,v/100000);
+ $("gfill").style.width=Math.min(100,p*100)+"%";
+ $("gtxt").textContent=g>0?(p>=1?`Sommet atteint : objectif de ${chf(g)} rempli.`:`${(p*100).toFixed(p>0&&p<.1?1:0).replace(".",",")} % de l'objectif, encore ${chf(g-v)} jusqu'au sommet.`):"Ajoutez un objectif dans « Projection » pour fixer le sommet.";
+ const cur=now(),mois=MOIS[+cur.slice(5)-1].toLowerCase(),an=+cur.slice(0,4);
+ $("rem").textContent=[S.log.some(e=>e.d===cur)?"":`Rien de noté pour ${mois} ${an}.`,S.log.length&&(!S.saved||(Date.now()-Date.parse(S.saved))>15552e6)?"Pensez à sauvegarder vos données (onglet « Sauvegarder »).":"",an>2027?"Impôts, primes et loyers datent de 2026 et 2027 : vérifiez-les.":""].filter(Boolean).join(" ");
+ $("again").hidden=!(g>0&&v>=g);
+$("snd").textContent=S.mute?"🔇":"🔊";$("snd").title=S.mute?"Son coupé : cliquer pour activer":"Son activé : cliquer pour couper";$("snd").setAttribute("aria-label",$("snd").title);$("snd").setAttribute("aria-pressed",!S.mute);
+ const from=shown==null?v:shown;cancelAnimationFrame(anim);
+ if(from!==v){const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);shown=from+(v-from)*(1-Math.pow(1-k,3));$("pact").textContent=chf(shown);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}else $("pact").textContent=chf(v);
+ shown=from;if(from===v)shown=v;
+ mountain.set(Math.min(1,p),v>from?v-from:0)}
+
+/* montagne d'or */
+const mountain=(()=>{const cv=$("mount"),x=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let W=0,H=0,level=0,target=0,drops=[],sparks=[],raf=0,coins=[];
+ const R=[[0,1],[.13,.8],[.21,.74],[.34,.45],[.41,.4],[.5,.06],[.57,.2],[.6,.19],[.7,.47],[.76,.5],[.87,.77],[1,1]];
+ const base=()=>H-14,top=()=>40,Px=u=>10+u*(W-20),Py=v=>top()+v*(base()-top());
+ const ridge=px=>{const u=(px-10)/(W-20);for(let i=1;i<R.length;i++)if(u<=R[i][0]){const[a,b]=R[i-1],[c,d]=R[i];return Py(b+(d-b)*(u-a)/(c-a))}return base()};
+ const rnd=n=>{const q=Math.sin(n*127.1)*43758.5453;return q-Math.floor(q)};
+ function build(){coins=[];let n=0;for(let y=base();y>top();y-=5.5)for(let px=10+(n%2)*6;px<W-10;px+=12){n++;const cx=px+(rnd(n)-.5)*5,cy=y+(rnd(n+9)-.5)*3;if(cy>ridge(cx)+2)coins.push([cx,cy,rnd(n+3)])}}
+ function coin(cx,cy,r,sq,tone){const h=Math.max(.12,sq);x.beginPath();x.ellipse(cx,cy+1.6,r,r*h,0,0,7);x.fillStyle="#7a4f00";x.fill();
+  x.beginPath();x.ellipse(cx,cy,r,r*h,0,0,7);x.fillStyle=tone<.33?"#f0b41f":tone<.66?"#ffcf45":"#e3a310";x.fill();
+  x.beginPath();x.ellipse(cx,cy,r*.62,r*.62*h,0,0,7);x.strokeStyle="#fff0a8aa";x.lineWidth=1;x.stroke()}
+ const surface=()=>base()-(base()-top())*(level<=0?0:.1+.9*Math.sqrt(level));
+ function star(cx,cy,r,a){x.globalAlpha=a;x.fillStyle="#fff8cf";x.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,d=i%2?r*.25:r;x.lineTo(cx+Math.cos(q)*d,cy+Math.sin(q)*d)}x.fill();x.globalAlpha=1}
+ function draw(t){x.clearRect(0,0,W,H);
+  const path=()=>{x.beginPath();R.forEach(([u,v],i)=>i?x.lineTo(Px(u),Py(v)):x.moveTo(Px(u),Py(v)));x.closePath()};
+  const g=x.createLinearGradient(0,top(),0,base());g.addColorStop(0,"#8ea4b8");g.addColorStop(1,"#4f6578");path();x.fillStyle=g;x.fill();
+  x.save();path();x.clip();x.fillStyle="#00000022";x.beginPath();x.moveTo(Px(.5),Py(.06));x.lineTo(Px(.58),Py(.45));x.lineTo(Px(.54),Py(.7));x.lineTo(Px(.66),base());x.lineTo(W,base());x.lineTo(W,0);x.fill();
+  x.fillStyle="#eef3f7";x.beginPath();x.moveTo(Px(.36),0);x.lineTo(Px(.36),Py(.36));x.lineTo(Px(.43),Py(.28));x.lineTo(Px(.47),Py(.37));x.lineTo(Px(.52),Py(.27));x.lineTo(Px(.57),Py(.35));x.lineTo(Px(.64),Py(.3));x.lineTo(Px(.64),0);x.fill();x.restore();
+  const s=surface();
+  for(const[cx,cy,k]of coins)if(level>0&&cy>=s+Math.sin(cx*.05)*4)coin(cx,cy,7.5,.5,k);
+  coin(Px(.06),base()+2,9,.45,.5);coin(Px(.94),base()+3,9,.45,.8);
+  const fx=Px(.5),fy=Py(.06);x.strokeStyle="#4f6578";x.lineWidth=2;x.beginPath();x.moveTo(fx,fy+3);x.lineTo(fx,fy-30);x.stroke();
+  x.fillStyle="#da291c";x.fillRect(fx+1,fy-30,20,20);x.fillStyle="#fff";x.fillRect(fx+5,fy-22,12,4);x.fillRect(fx+9,fy-26,4,12);
+  if(!still)for(let i=0;i<5;i++){const c=coins.length&&level>0?coins[Math.floor(rnd(i+Math.floor(t/1400+i*.2))*coins.length)]:null;const a=Math.sin((t/1400+i*.2)%1*Math.PI);if(c&&c[1]>=s)star(c[0],c[1],6,a*.9)}
+  for(const d of drops)if(d.w<=0)coin(d.x,d.y,d.r,Math.abs(Math.cos(d.a)),d.k);
+  for(const p of sparks)star(p.x,p.y,7*p.l,p.l)}
+ function frame(t){raf=0;level+=(target-level)*.06;if(Math.abs(target-level)<.0005)level=target;
+  for(const d of drops){if(d.w>0){d.w--;continue}d.v+=.32;d.y+=d.v;d.a+=d.s;const floor=Math.max(ridge(d.x),surface());if(d.y>=floor){if(d.b){d.y=floor;d.v*=-.35;d.b=0}else{d.dead=1;sparks.push({x:d.x,y:floor,l:1})}}}
+  drops=drops.filter(d=>!d.dead);sparks.forEach(p=>p.l-=.05);sparks=sparks.filter(p=>p.l>0);
+  draw(t);if(!still&&!document.hidden)raf=requestAnimationFrame(frame)}
+ function size(){const b=cv.getBoundingClientRect(),r=devicePixelRatio||1;if(!b.width)return;W=b.width;H=b.height;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0);build();kick()}
+ function kick(){if(still){level=target;draw(0)}else if(!raf)raf=requestAnimationFrame(frame)}
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)kick()});
+ new ResizeObserver(()=>{const b=cv.getBoundingClientRect();if(Math.abs(b.width-W)>1||Math.abs(b.height-H)>1)size()}).observe(cv);
+ return{set(p,gain){target=p;if(gain>0&&!still){const n=Math.round(Math.min(45,8+Math.log10(1+gain)*9));for(let i=0;i<n;i++){const px=Px(.5+(Math.random()-.5)*.55);drops.push({x:px,y:-10,v:1+Math.random()*2,a:Math.random()*6,s:.12+Math.random()*.18,r:7+Math.random()*3,k:Math.random(),w:Math.floor(i*2.2),b:1})}}if(!W)size();kick()}}})();
+
+/* l'objectif suit le sommet de la montagne (drapeau), puis reste en haut de l'écran */
+function placeObjectif(){const c=$("goalChip"),r=$("mount").getBoundingClientRect();
+ const y=r.height?r.top+scrollY+40+.06*(r.height-54)-10:30,haut=scrollY>y-32;
+ c.classList.remove("petit");c.classList.toggle("stuck",haut);document.body.classList.toggle("stuck",haut);
+ if(!haut&&c.offsetWidth>r.width/2-28)c.classList.add("petit");
+ c.style.top=haut?"":y-c.offsetHeight/2+"px";
+ c.style.right=haut?"":Math.max(6,document.documentElement.clientWidth-r.right+Math.max(0,Math.min(32,(r.width/2-24-c.offsetWidth)/2)))+"px"}
+addEventListener("scroll",placeObjectif,{passive:true});addEventListener("resize",placeObjectif);
+new ResizeObserver(placeObjectif).observe(document.body);
+
+/* comparaison */
+function snapshot(){const d=JSON.parse(JSON.stringify(S));delete d.scen;delete d.log;delete d.tab;delete d.own;delete d.listes;delete d.mute;delete d.saved;return d}
+function evalSc(d,years){const keep=S;S=clean(Object.assign({},d,{scen:[],log:[],years}));
+ const m=budget(),monthly=verse(m),sim=simulate(m),last=sim.rows.at(-1),cpt=S.type3==="cpt",reste=Math.max(0,m.reste),pot=Math.min(m.save+m.cash,reste),cash=Math.min(m.cash,pot),inv=pot-cash,goal=num(S.goal),k=goal>0?sim.bals.findIndex(b=>b>=goal):-1;
+ const out={canton:C[S.canton].n,gross:m.g,cot:m.cot,tax:m.tax,prem:m.prem,rent:m.rent,nourri:m.nourri,oblig:m.cot+m.tax+m.prem+m.rent+m.nourri,sec:m.other-m.nourri,inv,cash,p3:m.p3,cpt,act:inv+(cpt?0:m.p3),pas:(cpt?m.p3:0)+reste-inv,total:m.p3+reste,
+  monthly,rate:num(S.rate),rate3:num(S.rate3),capital:num(S.capital),dep:last.dep,int:last.int,bal:last.bal,real:last.real,goal,mois:k<0?Infinity:k,serie:sim.rows.map(r=>r.bal),y:last.y,manque:m.reste<0?-m.reste:0};S=keep;return out}
+/* lignes comparées : [nom, clé, sens] ; sens 1 = plus est mieux, -1 = moins est mieux, 0 = neutre */
+const LIGNES=y=>[["Revenu par mois",[["Salaire brut","gross",1]]],
+ ["Dépenses obligatoires",[["Cotisations et LPP","cot",-1],["Impôts","tax",-1],["Assurance maladie","prem",-1],["Logement","rent",-1],["Alimentation","nourri",-1],["Total obligatoire","oblig",-1,1]]],
+ ["Dépenses secondaires",[["Transports, loisirs et autres","sec",-1,1]]],
+ ["Épargne par mois",[["Investissement","inv",0],["3e pilier 3a","p3",0],["Non investi (compte)","cash",0],["Épargne active","act",0],["Épargne passive","pas",0],["Reste pour épargner","total",1,1]]],
+ [`Placement sur ${y} ans`,[["Capital de départ","capital",0],["Total déposé","dep",0],["Intérêts gagnés","int",1],["Capital final","bal",1,1],["En francs d'aujourd'hui","real",1],["Objectif atteint après","mois",-1]]]];
+const duree=n=>n===Infinity?"non atteint":n===0?"déjà atteint":[Math.floor(n/12)?Math.floor(n/12)+" an"+(n>=24?"s":""):"",n%12?n%12+" mois":""].filter(Boolean).join(" ");
+let cmpVue="res",cmpRef="act",cmpOff=new Set();
+/* variantes proposées d'office, puis situations enregistrées */
+function variantes(){const d=snapshot(),autre=S.dep==="moi"?"moi2":"moi",nom=k=>k==="moi"?"option 1":"option 2",L=[{id:"act",name:"Actuelle",d}],m=budget();
+ if(S.listes[autre])L.push({id:"dep",name:"Dépenses "+nom(autre),d:{...d,...depLire(S.listes[autre]),dep:autre}});
+ const f={incSal:S.incSal,inc3a:S.incSal,incN:S.incSal};
+ if(m.p3>.5||m.cash>.5)L.push({id:"inv",name:"Tout en investissement",d:{...d,...f,p3a:0,pnon:0}});
+ if(m.total>.5&&m.cash<m.total-.5)L.push({id:"cpt",name:"Tout sur un compte",d:{...d,...f,p3a:0,pnon:100}});
+ if(m.total>0&&num(S.p3a)<(S.p3u==="pct"?m.max3:m.cap)&&m.p3*12<m.cap-.5)L.push({id:"max",name:"3a au maximum",d:{...d,...f,p3a:Math.round(m.cap),p3u:"chf"}});
+ S.scen.forEach((x,i)=>L.push({id:"s"+i,i,name:x.name,d:x.d}));
+ return L.map(v=>({...v,r:evalSc(v.d,S.years)}))}
+function appliquer(id){if(id==="dep")setDep(S.dep==="moi"?"moi2":"moi");else{if(id==="inv")S.p3a=S.pnon=0;else if(id==="cpt"){S.p3a=0;S.pnon=100}else{S.p3a=Math.round(budget().cap);S.p3u="chf"}S.inc3a=S.incN=S.incSal;fill();save();render()}
+ $("scMsg").textContent="Variante appliquée. « Retour » annule."}
+/* écart avec la référence : 0 = pareil, sinon mieux (1), moins bien (-1) ou neutre (null) */
+function ecart(r,ref,[,k,sens]){const a=r[k],b=ref[k];if(a===b||Math.abs(a-b)<.5)return null;
+ const t=k==="mois"?(a===Infinity?"plus atteint":b===Infinity?"désormais atteint":duree(Math.abs(a-b))+(a>b?" plus tard":" plus tôt")):fmt(Math.abs(a-b))+(a>b?" de plus":" de moins");
+ return{t,s:sens?Math.sign(a-b)*sens:0}}
+function forces(r,ref){const P=[],M=[],mm=(k,s,t)=>{const e=ecart(r,ref,["",k,s]);if(e)(e.s>0?P:M).push(t(e.t,k))},c=n=>t=>`${n} : CHF ${t}`;
+ mm("bal",1,c("Capital final"));mm("mois",-1,t=>`Objectif ${t}`);
+ for(const[k,s,n]of[["total",1,"Reste pour épargner"],["gross",1,"Salaire brut"],["tax",-1,"Impôts"],["prem",-1,"Assurance maladie"],["rent",-1,"Logement"],["nourri",-1,"Alimentation"],["sec",-1,"Dépenses secondaires"]])mm(k,s,t=>`${n} : CHF ${t} par mois`);
+ if(r.manque>.5)M.unshift(`Il manque CHF ${fmt(r.manque)} par mois`);
+ if(r.p3>ref.p3+.5){P.push("Plus de 3a, déductible des impôts");M.push("Plus d'argent bloqué dans le 3a, sauf exceptions","Impôt au retrait du 3a, non compté ici")}
+ else if(r.p3<ref.p3-.5){P.push("Argent plus disponible, moins bloqué en 3a");M.push("Moins de déduction d'impôt grâce au 3a")}
+ if(r.cash>ref.cash+.5){P.push("Plus d'argent disponible, sans risque de marché");M.push("Plus d'argent sur un compte : rendement faible")}
+ else if(r.cash<ref.cash-.5){if(r.inv>ref.inv+.5)P.push("Plus d'argent placé : rendement visé plus élevé");M.push("Moins d'argent en réserve")}
+ if(r.inv>ref.inv+.5)M.push("Plus d'argent investi : sa valeur peut baisser");
+ if(r.p3>.5&&ref.p3>.5&&r.cpt!==ref.cpt)r.cpt?(P.push("3a sur un compte : peu de risque"),M.push("3a sur un compte : rendement faible")):(P.push("3a investi : rendement visé plus élevé"),M.push("3a investi : sa valeur peut baisser"));
+ if(r.rate>ref.rate)M.push("Rendement supposé plus élevé, donc moins sûr");
+ return[P,M]}
+/* valeurs brutes, séparateur point-virgule ; un texte commençant par = + - @ est neutralisé pour le tableur */
+const csvCell=v=>{let t=String(v);if(typeof v!=="number"&&/^[=+\-@\t\r]/.test(t))t="'"+t;return /[;"\n\r]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
+const toCsv=rows=>rows.map(r=>r.map(csvCell).join(";")).join("\n");
+function projectCsv(){
+ compare();const R=Math.round,m=budget(),monthly=verse(m),sim=simulate(m);
+ const start=/^\d{4}-\d{2}$/.test(S.start)?S.start:DEF.start,oui=v=>v?"oui":"non",auto=(v,a)=>v===""?a+" (automatique)":num(v);
+ const set=[["Source du salaire",S.src==="type"?"Profil-type":"Personnalisé"],["Canton",C[S.canton].n],["Âge",num(S.age,30)],["Salaire brut par an",R(m.g*12)],["LPP, votre part (%)",auto(S.lpp,lppAuto(num(S.age,30)))],["Accidents non prof. (%)",num(S.aanp)],["3e pilier 3a par an",R(m.p3*12)],["Logement (pièces)",+S.rooms],["Charges par mois",num(S.charges)],["Méthode d'épargne",{all:"Tout ce qui reste",pct:"Une part du reste (%)",fix:"Montant fixe (CHF)"}[S.mode]||S.mode],["Valeur de la méthode",S.mode==="all"?"":num(S.val)],["Investissement ajouté à la projection",oui(S.incSal)],["3a ajouté à la projection",oui(S.inc3a)],["Capital de départ",num(S.capital)],["Rendement de l'investissement (%)",num(S.rate)],["3a placé",S.type3==="cpt"?"sur un compte":"en fonds ou en actions"],["Rendement du 3a (%)",num(S.rate3)],["Non investi (% de l'épargne)",num(S.pnon)],["Non investi ajouté à la projection",oui(S.incN)],["Intérêt du compte (%)",num(S.rateN)],["Durée (années)",sim.rows.length-1],["Capitalisation par an",+S.freq],["Versement",S.timing==="start"?"début de mois":"fin de mois"],["Hausse de l'épargne par an (%)",num(S.growth)],["Frais de gestion (%)",num(S.fees)],["Inflation (%)",num(S.infl)],["Début du plan",mLab(start,0)],["Objectif",num(S.goal)],["Objectif atteint",$("goalTxt").textContent||""],["Pactole",pactole()]];
+ const bud=[["Salaire brut",m.g],["Cotisations sociales et LPP",m.cot],["Impôts",m.tax],["Assurance maladie",m.prem],["Logement",m.rent],["Autres dépenses",m.other],["3e pilier 3a",m.p3],["Investissement",m.save],["Épargne non investie",m.cash],["Reste après dépenses et 3a",m.reste],["Versé chaque mois",monthly]];
+ return toCsv([[titre()],["Calculateur d'épargne"],[],["Réglages","Valeur"],...set,[],["Dépenses","Par mois"],...S.exps.map((e,i)=>[e[0],i?num(e[1]):num(e[1],avgRent(S.canton))]),[],["Budget","Par mois","Par an"],...bud.map(([n,v])=>[n,R(v),R(v*12)]),[],["Canton","Impôts / an","Maladie / mois","Reste / mois"],...Object.keys(C).map(c=>{const b=budget(c);return[C[c].n,R(b.tax*12),R(b.prem),R(b.reste)]}),[],["Année","Versé","Total déposé","Intérêts de l'année","Total intérêts","Capital","En francs d'aujourd'hui"],...sim.rows.map(r=>["An "+r.y,R(r.add),R(r.dep),R(r.yi),R(r.int),R(r.bal),R(r.real)]),[],["Mois noté","Montant","Note"],...[...S.log].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[mLab(e.d,0),+e.a,e.note||""]),[],["Comparaison des situations"]])+"\n"+compText}
+function compare(){
+ const all=variantes();if(!all.some(v=>v.id===cmpRef))cmpRef="act";
+ const ref=all.find(v=>v.id===cmpRef),cols=[ref,...all.filter(v=>v!==ref&&!cmpOff.has(v.id))],y=ref.r.y,G=LIGNES(y);
+ const pal=["var(--s1)","var(--gr)","var(--s3)","var(--c4)","var(--s7)","var(--s6)","var(--acc)","var(--c1)","var(--s5)","var(--c2)"],col=v=>pal[all.indexOf(v)%pal.length];
+ $("cmpRef").replaceChildren(...all.map(v=>new Option(v.name,v.id,false,v===ref)));
+ $("cmpChips").innerHTML=all.map(v=>`<label class="chip"><input type="checkbox" data-cmp="${v.id}" ${v===ref?"checked disabled":cmpOff.has(v.id)?"":"checked"}><i class="sw" style="background:${col(v)};margin:0"></i>${esc(v.name)}</label>`).join("");
+ const li=(l,k,s)=>l.map(t=>`<li><span class="pm ${k}">${s}</span><span>${t}</span></li>`).join("");
+ $("cmpCards").innerHTML=cols.map(v=>{const r=v.r,q=[r.oblig,r.sec,r.act,r.pas],t=q.reduce((a,b)=>a+b,0)||1,[P,M]=v===ref?[[],[]]:forces(r,ref.r);
+  return`<div class="card"><h3><i class="sw" style="background:${col(v)}"></i>${esc(v.name)}</h3><p class="big"><span class="mut">Capital après ${y} ans</span><b>${chf(r.bal)}</b></p>
+  <div class="mini" role="img" aria-label="Répartition du salaire brut">${q.map((x,i)=>x>0?`<i style="width:${x/t*100}%;background:var(--c${i+1})"></i>`:"").join("")}</div>
+  ${v===ref?`<p class="mut">C'est la référence : les autres variantes sont comparées à celle-ci.</p>`:P.length+M.length?`<ul class="pmList">${li(P,"plus","+")}${li(M,"moins","−")}</ul>`:`<p class="mut">Même résultat que la référence.</p>`}
+  <p class="btns">${v.i!=null?`<button data-load="${v.i}">Reprendre</button><button data-drop="${v.i}">Supprimer</button>`:v.id==="act"?"":`<button data-apply="${v.id}">Appliquer</button>`}</p></div>`}).join("");
+ $("cmpCards").insertAdjacentHTML("beforeend",`<div class="legend wide">${["Dépenses obligatoires","Dépenses secondaires","Épargne active","Épargne passive"].map((n,i)=>`<span><i class="sw" style="background:var(--c${i+1})"></i>${n}</span>`).join("")}</div>`);
+ document.querySelectorAll("[data-c]").forEach(e=>e.hidden=e.dataset.c!==cmpVue);document.querySelectorAll("[data-vuec]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vuec===cmpVue));
+ /* tableau récapitulatif : une ligne par variante */
+ const RC=[["Dépenses / mois",r=>r.oblig+r.sec,-1],["Impôts / mois",r=>r.tax,-1],["Épargne / mois",r=>r.total,1],["Capital final",r=>r.bal,1],["Intérêts",r=>r.int,1],["Objectif après",r=>r.goal>0?r.mois:NaN,-1]],best=RC.map(([,f,k])=>{const v=cols.map(x=>f(x.r)*k),m=Math.max(...v);return v.some(x=>Math.abs(x-m)>=.5||x===-Infinity&&m>-Infinity)?m:NaN});
+ $("recap").innerHTML=`<table><thead><tr><th>Variante</th>${RC.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${cols.map(v=>`<tr><td><i class="sw" style="background:${col(v)}"></i>${esc(v.name)}${v===ref?" (référence)":""}</td>${RC.map(([,f,k],i)=>{const x=f(v.r),top=x*k===best[i]||Math.abs(x*k-best[i])<.5;return`<td>${top?'<b class="tot">★</b> ':""}${i===5?(v.r.goal>0?duree(x):"–"):fmt(x)}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
+ /* graphiques en barres */
+ const cn=["Dépenses obligatoires","Dépenses secondaires","Épargne active","Épargne passive"],mx=Math.max(1,...cols.map(v=>v.r.bal)),lig=(v,t,b)=>`<div><span><i class="sw" style="background:${col(v)}"></i>${esc(v.name)}</span><b class="tot">${t}</b><div class="hbar">${b}</div></div>`;
+ $("gCap").innerHTML=cols.map(v=>lig(v,chf(v.r.bal),`<i style="width:${Math.max(0,Math.min(v.r.dep,v.r.bal))/mx*100}%;background:var(--gr)"></i><i style="width:${Math.max(0,v.r.int)/mx*100}%;background:var(--s1)"></i>`)).join("");
+ $("gCatLeg").innerHTML=cn.map((n,i)=>`<span><i class="sw" style="background:var(--c${i+1})"></i>${n}</span>`).join("");
+ $("gCat").innerHTML=cols.map(v=>{const q=[v.r.oblig,v.r.sec,v.r.act,v.r.pas],t=q.reduce((a,b)=>a+b,0)||1;return lig(v,chf(v.r.gross)+" par mois",q.map((x,i)=>x>0?`<i style="width:${x/t*100}%;background:var(--c${i+1});color:var(--c${i+1}t)">${x/t>.09?Math.round(x/t*100)+" %":""}</i>`:"").join(""))}).join("");
+ const EC=[["Impôts","tax",-1],["Dépenses obligatoires hors impôts",r=>r.oblig-r.tax,-1],["Dépenses secondaires","sec",-1],["Épargne active","act",1],["Épargne passive","pas",1],["Épargne totale","total",1]],dv=cols.filter(v=>v!==ref).map(v=>[v,EC.map(([n,f,k])=>{const g=r=>typeof f==="string"?r[f]:f(r);return[n,g(v.r)-g(ref.r),k]}).filter(e=>Math.abs(e[1])>=.5)]),em=Math.max(1,...dv.flatMap(d=>d[1].map(e=>Math.abs(e[1]))));
+ $("gEc").innerHTML=dv.map(([v,l])=>`<h3><i class="sw" style="background:${col(v)}"></i>${esc(v.name)}</h3>`+(l.map(([n,e,k])=>`<div class="ecl"><span>${n}</span><b class="tot">${e>0?"+":"−"}${fmt(Math.abs(e))}</b><div class="axe"><i style="${e>0?"left:50%":"right:50%"};width:${Math.abs(e)/em*50}%;background:${e*k>0?"var(--c3)":"var(--gr)"}"></i></div></div>`).join("")||'<p class="mut">Aucun écart par mois.</p>')).join("")||'<p class="mut">Affichez au moins une autre variante.</p>';
+ const val=(r,k)=>k==="mois"?(r.goal>0?duree(r.mois):"pas d'objectif"):fmt(r[k]);
+ const cel=(v,l)=>{const e=v===ref?null:ecart(v.r,ref.r,l);return`<td>${val(v.r,l[1])}${e?`<span class="ec">${e.s?`<span class="pm ${e.s>0?"plus":"moins"}">${e.s>0?"+":"−"}</span>`:""}${e.t}</span>`:""}</td>`};
+ const info=[["Canton",r=>esc(r.canton)],["Rendement de l'investissement",r=>String(r.rate).replace(".",",")+" %"],["Rendement du 3a",r=>r.p3>.5?String(r.rate3).replace(".",",")+" %":"–"]];
+ $("scTable").innerHTML=`<table><thead><tr><th></th>${cols.map(v=>`<th>${esc(v.name)}${v===ref?"<br>(référence)":""}</th>`).join("")}</tr></thead><tbody>${G.map(([g,ls])=>`<tr class="grp"><td colspan="${cols.length+1}">${g}</td></tr>`+ls.map(l=>`<tr${l[3]?' class="totL"':""}><td>${l[0]}</td>${cols.map(v=>cel(v,l)).join("")}</tr>`).join("")).join("")}<tr class="grp"><td colspan="${cols.length+1}">Hypothèses</td></tr>${info.map(([t,f])=>`<tr><td>${t}</td>${cols.map(v=>`<td>${f(v.r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ /* export : valeurs brutes, séparateur point-virgule ; un nom commençant par = + - @ est neutralisé pour le tableur */
+ const R=Math.round,noms=cols.map(v=>v.name),brut=(r,k)=>k==="mois"?(r.goal>0?duree(r.mois):""):R(r[k]);
+ compText=toCsv([["CHF",...noms],["Canton",...cols.map(v=>v.r.canton)],...G.flatMap(([g,ls])=>[[g],...ls.map(l=>[l[0],...cols.map(v=>brut(v.r,l[1]))])]),["Rendement de l'investissement (%)",...cols.map(v=>v.r.rate)],["Rendement du 3a (%)",...cols.map(v=>v.r.rate3)],[],["Capital année par année",...noms],...ref.r.serie.map((_,i)=>["An "+i,...cols.map(v=>R(v.r.serie[i]))])]);
+ $("compLeg").innerHTML=cols.map(v=>`<span><i class="sw" style="background:${col(v)}"></i>${esc(v.name)}</span>`).join("");
+ if(S.tab==="comp"&&cmpVue==="gra")chart($("c4"),ref.r.serie.map((_,i)=>"An "+i),cols.map(v=>({n:esc(v.name),c:col(v),v:v.r.serie})))}
+$("cmpRef").addEventListener("change",e=>{cmpRef=e.target.value;cmpOff.delete(cmpRef);compare()});
+$("cmpChips").addEventListener("change",e=>{const k=e.target.dataset.cmp;if(!k)return;e.target.checked?cmpOff.delete(k):cmpOff.add(k);compare();document.querySelector(`[data-cmp="${k}"]`)?.focus()});
+function addScen(name,d){if(S.scen.length>=5){$("scMsg").textContent=$("scMsg2").textContent="5 variantes enregistrées au maximum. Supprimez-en une.";return false}S.scen.push({name:name.slice(0,30),d});save();render();return true}
+
+/* ---------- exemple du guide : intérêts crédités une fois par an, versements en fin de mois ---------- */
+const IC={c:10000,m:200,y:30,r:7};
+function icCalc({c,m,y,r}){const t=r/100,L=[{dep:c,simple:0,sur:0,bal:c}];let bal=c,dep=c,simple=0;
+ for(let a=1;a<=y;a++){const neuf=m*t*5.5;simple+=dep*t+neuf;bal+=bal*t+neuf+m*12;dep+=m*12;L.push({dep,simple,sur:bal-dep-simple,bal})}return L}
+function exemple(){if(!$("icG").clientWidth)return;const L=icCalc(IC),f=L.at(-1),pc=v=>f.bal>0?Math.round(v/f.bal*100):0;
+ $("icRes").innerHTML=`<div><span>Vous versez</span><b>${chf(f.dep)}</b></div><div><span>Vous obtenez</span><b>${chf(f.bal)}</b></div><div class="plus1"><span>Surplus grâce aux intérêts composés</span><b>+ ${chf(f.sur)}</b><span>${pc(f.sur)} % du total, sans rien verser de plus</span></div>`;
+ const K=[["dep","Versé","var(--gr)",.7],["simple","Intérêts sur vos versements","var(--c3)",.95],["sur","Surplus : intérêts sur les intérêts","var(--c4)",.9]],cum=L.map(()=>0);
+ chart($("icG"),L.map((_,a)=>"An "+a),K.map(([k,n,c,o])=>({n,c,o,tip:L.map(x=>x[k]),v:L.map((x,a)=>cum[a]+=x[k])})),{stack:true});
+ $("icLeg").innerHTML=[["Ce que vous versez","var(--gr)",f.dep],["Intérêts sur vos versements","var(--c3)",f.simple],["Surplus : intérêts sur les intérêts","var(--c4)",f.sur]].map(([n,c,v],i)=>`<div><span><i class="sw" style="background:${c}"></i>${i===2?`<b>${n}</b>`:n}</span><b class="tot">${chf(v)}</b></div>`).join("");
+ const bar=(n,v,p)=>`<div><span>${n}</span><b class="tot">${chf(v)}</b><div class="hbar">${p.map(([x,c])=>`<i style="width:${f.bal>0?x/f.bal*100:0}%;background:${c}"></i>`).join("")}</div></div>`,b2=[[f.dep,"var(--gr)"],[f.simple,"var(--c3)"]];
+ $("icB").innerHTML=bar("Intérêts retirés chaque année",f.dep+f.simple,b2)+bar("Intérêts laissés en place",f.bal,[...b2,[f.sur,"var(--c4)"]])}
+$("icCard").addEventListener("input",e=>{const k=e.target.id.slice(3);if(k in IC){IC[k]=+e.target.value;exemple()}});
+
+/* ---------- mode simple ---------- */
+const lsLit=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsMet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let simple=(lsLit("epargne-mode")||"simple")==="simple",mPret=lsLit("epargne-pret")==="1",mVue=mPret?"res":"pas",mPas=0;
+const PAS=[["Votre salaire","Le montant brut, avant les retenues."],["Où habitez-vous ?","Le canton et l'âge changent les impôts, la prime maladie et le 2e pilier."],["Vos dépenses","Combien vous dépensez par mois."],["Votre épargne","Combien garder, et où le mettre."],["Votre objectif","Un montant à atteindre et une durée."]];
+/* un réglage par clé : e0, e1… sont les dépenses */
+const mVal=k=>k[0]==="e"&&/^e\d+$/.test(k)?(S.exps[+k.slice(1)]?.[1]===""?(k==="e0"?avgRent(S.canton):0):S.exps[+k.slice(1)]?.[1]):k==="prem"&&S.prem===""?avgPrem(S.canton):S[k];
+function mMet(k,v){if((k==="gross"||k==="age"||k==="per")&&S.src==="type")setSrc("perso");
+ if(/^e\d+$/.test(k))S.exps[+k.slice(1)][1]=v;
+ else if(k==="per"){S.gross=Math.round(num(S.gross)*mult(S.per)/mult(v)*100)/100;S.per=v}
+ else if(k==="part"){S.mode=v>=100?"all":"pct";S.val=v}
+ else if(k==="rate"){S.rate=v;if(S.type3==="inv")S.rate3=v}
+ else S[k]=v;
+ fill();save("m-"+k);render()}
+/* curseurs liés : les deux autres parts se partagent le reste, la somme fait toujours 100 */
+function mParts(){const m=budget(),t=m.total||1;if(m.total<.5){const a=S.p3u==="pct"?Math.min(100,num(S.p3a)):0,c=Math.min(100-a,num(S.pnon));return[100-a-c,a,c]}const a=Math.round(m.p3/t*100),c=Math.min(100-a,Math.round(m.cash/t*100));return[100-a-c,a,c]}
+function mPart(i,v){const max3=budget().max3;v=Math.max(0,Math.min(100,v));if(i===1)v=Math.min(v,max3);const p=mParts(),o=[0,1,2].filter(j=>j!==i),so=p[o[0]]+p[o[1]],reste=100-v;p[i]=v;
+ p[o[0]]=so?Math.round(reste*p[o[0]]/so):o[0]===0?reste:0;p[o[1]]=reste-p[o[0]];
+ if(i!==1&&p[1]>max3){const trop=p[1]-max3;p[1]=max3;p[i===0?2:0]+=trop}
+ S.p3u="pct";S.p3a=Math.round(p[1]*10)/10;S.pnon=Math.round(p[2]*10)/10;fill();save("m-part");render()}
+const mSt=(k,lab,pas,aide="")=>`<div class="st"><label for="m_${k}">${lab}</label><div><button type="button" data-mb="${k}" data-pas="${-pas}" aria-label="Diminuer">−</button><input id="m_${k}" data-m="${k}" type="number" inputmode="decimal" min="0" step="any"><button type="button" data-mb="${k}" data-pas="${pas}" aria-label="Augmenter">+</button></div><span class="mut" data-a="${k}">${aide}</span></div>`;
+const mCh=(k,l,n)=>`<div class="ch" style="--n:${n||l.length}" role="group">${l.map(([v,t])=>`<button type="button" data-mc="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
+const mPasHtml=i=>[()=>mCh("per",[["12","Par mois<small>12 salaires</small>"],["13","Par mois<small>13 salaires</small>"],["y","Par an"]])+mSt("gross","Salaire brut (CHF)",100),
+ ()=>mCh("canton",Object.entries(C).map(([k,c])=>[k,c.n.replace(/ \(.*/,"")]),2)+mSt("age","Votre âge",1),
+ ()=>`<div class="pret" data-pret role="status"></div><div class="st" style="margin:0"><span class="lab">Logement</span></div>`+mCh("rooms",[["2","2 pièces"],["3","3 pièces"],["4","4 pièces"]])+mSt("e0","Loyer sans les charges",50)+mSt("charges","Charges",10)+mSt("prem","Assurance maladie",10)+S.exps.slice(1).map((e,j)=>mSt("e"+(j+1),esc(e[0]||"Autre dépense"),50)).join(""),
+ ()=>`<div class="card"><p class="big">Il vous reste par mois<b id="mReste"></b></p></div><div class="gl"><div><label for="m_part">J'en épargne</label><b class="tot" id="mPartT"></b></div><input type="range" id="m_part" data-m="part" min="0" max="100" step="5"></div><h3>Où va cette épargne ?</h3>`+[["Investissement","var(--s1)"],["3e pilier 3a","var(--s6)"],["Non investi, sur un compte","var(--gr)"]].map(([n,c],j)=>`<div class="gl" style="--k:${c}"><div><label for="m_p${j}"><i class="sw" style="background:${c}"></i>${n}</label><b class="tot" id="mP${j}"></b></div><input type="range" id="m_p${j}" data-mp="${j}" min="0" max="100" step="1"></div>${j===1?`<label class="check t3 mt3"><input type="checkbox" id="m_t3" data-t3><span>Mon 3a est investi <span class="mut" data-t3x></span></span></label>`:""}`).join("")+`<p class="mut" id="mNote"></p>`,
+ ()=>mSt("goal","Objectif (CHF)",10000)+mSt("capital","Déjà mis de côté (CHF)",1000)+mSt("years","Durée (années)",1)+`<div class="st" style="margin:0"><span class="lab">Rendement supposé de ce qui est investi</span></div>`+mCh("rate",[["3","3 %<small>prudent</small>"],["5","5 %<small>moyen</small>"],["7","7 %<small>élevé</small>"]])+`<p class="mut">C'est une hypothèse, pas une garantie. La valeur peut aussi baisser.</p>`][i]();
+const ICO={res:["Résultat",'<path d="M4 19h16M6 15l4-5 4 3 5-7"/>'],chi:["Mes chiffres",'<path d="M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M8 15v4"/>'],pact:["Mon pactole",'<path d="M3 19 10 7l4 6 2-3 5 9zM10 7V3l4 1.5L10 6"/>'],comp:["Comparer",'<path d="M6 19V9M12 19V5M18 19v-7M4 19h16"/>']};
+function mAffiche(haut=true){document.body.classList.toggle("simple",simple);$("app").hidden=!simple;$("mSimple").setAttribute("aria-pressed",simple);$("mFull").setAttribute("aria-pressed",!simple);document.body.classList.toggle("barrebas",simple&&mVue!=="pas");$("mNav").hidden=!simple||mVue==="pas";document.body.dataset.vue=simple?mVue:"";if(!simple)return;
+ $("mNav").innerHTML=Object.entries(ICO).map(([k,[n,p]])=>`<button type="button" data-mv="${k}" ${k===(mVue==="ic"?"res":mVue)?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</button>`).join("");
+ $("mTitre").textContent=mVue==="pas"?(mPret?"Modifier":`Étape ${mPas+1} sur ${PAS.length}`):mVue==="ic"?"Comprendre":ICO[mVue][0];
+ $("mCorps").innerHTML=mVue==="pas"?(mPret?"":`<div class="mprog" aria-hidden="true">${PAS.map((_,i)=>`<i class="${i<=mPas?"on":""}"></i>`).join("")}</div>`)+`<h2>${PAS[mPas][0]}</h2><p class="aide">${PAS[mPas][1]}</p>${mPasHtml(mPas)}<div class="mbtn">${mPret?"<span></span>":`<button type="button" data-mn="-1" ${mPas?"":"hidden"}>Retour</button>`}<button type="button" class="gold" data-mn="1" style="grid-column:${mPas&&!mPret?2:"1/-1"}">${mPret?"Terminé":mPas<PAS.length-1?"Suivant":"Voir mon résultat"}</button></div>`
+  :mVue==="res"?`<div id="mRes"></div><div class="chart" id="mGraf" style="margin-bottom:16px"></div><button type="button" class="mlarge" data-mic>Comprendre les intérêts composés</button><p class="mut" style="margin-top:14px">Estimations pour une personne seule, pas un conseil financier.</p>`:mVue==="chi"?`<div class="card" id="mListe"></div><button type="button" class="mlarge" id="mRaz">Recommencer les étapes</button>`:mVue==="ic"?`<button type="button" class="mret" data-mret><span aria-hidden="true">‹</span> Retour au résultat</button>`:"";
+ $("mTitre").parentNode.hidden=mVue==="ic";if(haut)scrollTo(0,0)}
+function mAller(v,p){mVue=v;if(p!=null)mPas=p;mAffiche();if(v==="ic"){S.tab="guide";document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="guide")}if(v==="comp"){S.tab="comp";document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="comp")}render()}
+function mMaj(m,sim){const last=sim.rows.at(-1),act=document.activeElement;
+ document.querySelectorAll("#app [data-m]").forEach(e=>{if(e!==act&&e.dataset.m!=="part")e.value=mVal(e.dataset.m)});
+ document.querySelectorAll("#app [data-mc]").forEach(b=>b.setAttribute("aria-pressed",String(S[b.dataset.mc])===b.dataset.v));
+ const aide=(k,t)=>{const e=document.querySelector(`#app [data-a="${k}"]`);if(e)e.textContent=t};
+ aide("gross",`Net après cotisations et impôts : environ ${chf(m.g-m.cot-m.tax)} par mois.`);aide("e0",S.exps[0]?.[1]===""?"Moyenne du canton.":"");aide("prem",S.prem===""?"Moyenne du canton.":"");aide("capital","Laissez 0 si vous commencez.");
+ if($("mReste")){const libre=Math.max(0,m.reste+m.p3),pt=S.mode==="fix"?(libre>0?Math.min(100,Math.round(m.total/libre*100)):0):S.mode==="all"?100:num(S.val);$("mReste").textContent=m.reste+m.p3<0?"−"+chf(-(m.reste+m.p3)):chf(libre);if($("m_part")!==act)$("m_part").value=pt;$("mPartT").textContent=`${Math.round(pt)} %, ${chf(m.total)} par mois`;
+  mParts().forEach((p,j)=>{const e=$("m_p"+j);if(e!==act)e.value=p;$("mP"+j).textContent=`${p} %, ${chf([m.save,m.p3,m.cash][j])}`});
+  $("mNote").textContent=m.reste+m.p3<=0?"Vos dépenses dépassent votre revenu : réduisez-en une pour pouvoir épargner.":m.p3>0&&m.p3*12>m.cap-.5?`Le 3a est au maximum légal : ${chf(m.cap)} par an.`:"Le 3a baisse vos impôts, mais l'argent est bloqué, sauf exceptions."}
+ if($("mListe")){const L=[["Salaire",chf(num(S.gross))+(S.per==="y"?" par an":` par mois, ${S.per} salaires`)],["Canton et âge",`${C[S.canton].n.replace(/ \(.*/,"")}, ${num(S.age,30)} ans`],["Dépenses",chf(m.prem+m.rent+m.other)+" par mois"],["Épargne",chf(m.total)+" par mois"],["Objectif",`${chf(S.goal)}, ${last.y} ans à ${String(S.rate).replace(".",",")} %`]];$("mListe").innerHTML=L.map(([a,b],i)=>`<button type="button" class="mli" data-mp0="${i}"><span>${a}<small>${esc(b)}</small></span></button>`).join("")}
+ if($("mRes")){const pot=Math.min(m.save+m.cash,Math.max(0,m.reste)),cash=Math.min(m.cash,pot),cpt=S.type3==="cpt",q=[["Dépenses obligatoires",m.cot+m.tax+m.prem+m.rent+m.nourri],["Dépenses secondaires",m.other-m.nourri],["Épargne active",pot-cash+(cpt?0:m.p3)],["Épargne passive",cash+(cpt?m.p3:0)+Math.max(0,m.reste-pot)]],t=q.reduce((a,x)=>a+x[1],0)||1;
+  $("mRes").innerHTML=`<div class="mhero"><span>Dans ${last.y} ans, vous pourriez avoir</span><b class="g">${chf(last.bal)}</b><span class="mut">soit ${chf(last.real)} en francs d'aujourd'hui</span></div>${m.reste<0?`<p class="warn">Il manque ${chf(-m.reste)} par mois.</p>`:""}
+  <div class="card"><div class="mleg"><div><span>Versé chaque mois</span><b class="tot">${chf(verse(m))}</b></div><div><span>Total déposé</span><b class="tot">${chf(last.dep)}</b></div><div><span>Intérêts gagnés</span><b class="tot">${chf(last.int)}</b></div></div><p style="margin:14px 0 0">${esc($("goalTxt").textContent)}</p></div>
+  <div class="card"><b class="tot">Votre salaire brut, par mois</b><div class="mini" style="height:26px;margin:10px 0">${q.map((x,i)=>x[1]>0?`<i style="width:${x[1]/t*100}%;background:var(--c${i+1})"></i>`:"").join("")}</div><div class="mleg">${q.map((x,i)=>`<div><span><i class="sw" style="background:var(--c${i+1})"></i>${x[0]}</span><b class="tot">${chf(x[1])}</b></div>`).join("")}</div></div><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Capital</span><span><i class="sw" style="background:var(--gr)"></i>Déposé</span></div>`;
+  chart($("mGraf"),sim.rows.map(x=>"An "+x.y),[{n:"Capital",c:"var(--s1)",v:sim.rows.map(x=>x.bal)},{n:"Déposé",c:"var(--gr)",v:sim.rows.map(x=>x.dep)}],{goal:num(S.goal)||null})}}
+function mMode(v){simple=v;lsMet("epargne-mode",v?"simple":"complet");if(v){mVue=mPret?"res":"pas";mPas=0;mAffiche();render()}else{mAffiche();tab(S.tab)}}
+$("app").addEventListener("input",e=>{const d=e.target.dataset;if(d.mp!=null)mPart(+d.mp,+e.target.value);else if(d.m)mMet(d.m,d.m==="part"?+e.target.value:e.target.value)});
+/* le champ quitté reprend la valeur retenue (moyenne du canton si vide) */
+$("app").addEventListener("focusout",()=>setTimeout(()=>{if(simple)render()}));
+$("app").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.mic!=null){mHaut=scrollY;mAller("ic")}
+ else if(d.mdef!=null){depDefaut();mAffiche(false);render()}
+ else if(d.mb)mMet(d.mb,Math.max(d.mb==="age"?16:d.mb==="years"?1:0,Math.min(d.mb==="age"?70:d.mb==="years"?60:1e9,Math.round((num(mVal(d.mb))+ +d.pas)*100)/100)));
+ else if(d.mc)mMet(d.mc,d.v);
+ else if(d.mp0!=null)mAller("pas",+d.mp0);
+ else if(b.id==="mRaz"){mPret=false;mAller("pas",0)}
+ else if(d.mn){if(mPret)mAller("chi");else if(+d.mn>0&&mPas===PAS.length-1){mPret=true;lsMet("epargne-pret","1");mAller("res")}else mAller("pas",mPas+ +d.mn)}});
+$("mNav").addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(b)mAller(b.dataset.mv)});
+/* retour à l'endroit exact du résultat où l'on était */
+let mHaut=0;document.addEventListener("click",e=>{if(e.target.closest("[data-mret]")){mAller("res");scrollTo(0,mHaut)}});
+$("mSimple").onclick=()=>{if(!simple)mMode(true)};$("mFull").onclick=()=>{if(simple)mMode(false)};$("goSimple").onclick=()=>mMode(true);
+
+/* enregistrement */
+let docRef=null,dirty=false,saving=false,timer;
+function save(key){noter(key);dirty=true;try{localStorage.setItem("epargne-v1",JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(push,800)}
+async function push(){if(!docRef||saving||!dirty)return;saving=true;dirty=false;try{await docRef.set(JSON.parse(JSON.stringify(S)));$("status").textContent="Enregistré dans votre espace privé"}catch(e){$("status").textContent="Enregistrement en ligne impossible, données gardées sur cet appareil"}saving=false;if(dirty)push()}
+const FIELDS=["nom","pjob","page_","psex","rooms","charges","per","gross","canton","age","lpp","aanp","p3a","p3u","tax","prem","mode","val","capital","rate","rate3","rateN","pnon","type3","years","freq","timing","growth","fees","infl","start","goal"];
+const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+function syncDate(id){const v=/^\d{4}-\d{2}$/.test($(id).value)?$(id).value:now(),y=+v.slice(0,4),c=new Date().getFullYear(),a=Math.min(y,c-(id==="start"?1:30)),b=Math.max(y,c+(id==="start"?10:60));
+ $(id+"M").replaceChildren(...MOIS.map((m,i)=>new Option(m,String(i+1).padStart(2,"0"))));$(id+"Y").replaceChildren(...Array.from({length:b-a+1},(_,i)=>new Option(a+i,a+i)));
+ $(id+"M").value=v.slice(5);$(id+"Y").value=String(y)}
+for(const id of["start","lDate","mv"])for(const k of["M","Y"])$(id+k).addEventListener("input",()=>{$(id).value=$(id+"Y").value+"-"+$(id+"M").value;$(id).dispatchEvent(new Event("input",{bubbles:true}))});
+/* 3a investi (rendement de l'investissement) ou sur un simple compte (moyenne suisse) */
+let t3n=0; /* chaque clic compte pour un pas de « Retour » */
+function setType3(inv){S.type3=inv?"inv":"cpt";S.rate3=inv?num(S.rate,7):0.21;fill();save("type3"+t3n++);render()}
+document.addEventListener("change",e=>{if(e.target.matches("[data-t3]"))setType3(e.target.checked)});
+/* dépenses encore égales aux valeurs par défaut ? le message le dit, et propose sinon de les remettre */
+const depEgal=()=>{const t=l=>JSON.stringify([l.exps.map(e=>e.map(String)),...["charges","prem","rooms"].map(k=>String(l[k]))]);return t(depLire(S))===t(depLire(DEF))};
+function majPret(m){const d=depEgal(),h=d?`<b>✓ Déjà rempli, rien à changer</b><span>Ces montants par défaut suffisent pour une première estimation : loyer et assurance maladie moyens du canton, exemples pour le reste. Total : <b class="tot">${chf(m.prem+m.rent+m.other)} par mois</b>. Vous pourrez les ajuster quand vous voulez.</span>`:`<b>Vos montants</b><span>Total : <b class="tot">${chf(m.prem+m.rent+m.other)} par mois</b>.</span>`;
+ document.querySelectorAll("[data-pret]").forEach(e=>{if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h+(!d&&e.closest("#app")?'<button type="button" data-mdef>Remettre les montants par défaut</button>':"")}})}
+const majNom=()=>{$("nomw").dataset.v=$("nom").value||"Mon pactole"};
+$("nomEd").onclick=()=>{$("nom").focus();$("nom").select()};
+$("nom").addEventListener("input",majNom);$("nom").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
+function majType3(){const inv=S.type3!=="cpt",t=(inv?"en fonds ou en actions, à ":"décoché : sur un compte, à ")+String(num(S.rate3)).replace(".",",")+" % par an";document.querySelectorAll("[data-t3]").forEach(e=>e.checked=inv);document.querySelectorAll("[data-t3x]").forEach(e=>e.textContent="("+t+")")}
+function fill(){FIELDS.forEach(k=>$(k).value=S[k]);syncDate("start");$("inc3a").checked=$("inc3a2").checked=!!S.inc3a;$("incSal").checked=$("incSal2").checked=!!S.incSal;$("incN").checked=$("incN2").checked=!!S.incN;$("capital2").value=S.capital;
+ $("exps").innerHTML=S.exps.map((e,i)=>`<div class="exp"><input id="n${i}" data-i="${i}" data-k="0" value="${esc(e[0])}" aria-label="Nom de la dépense" ${i?"":"readonly"}><input id="v${i}" data-i="${i}" data-k="1" type="number" min="0" value="${esc(e[1])}" aria-label="Montant par mois">${i?`<button data-rm="${i}" aria-label="Supprimer la dépense">×</button>`:""}</div>`).join("");}
+function tab(t){S.tab=t;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));render()}
+Object.entries(C).forEach(([k,c])=>$("canton").add(new Option(c.n,k)));
+document.addEventListener("input",e=>{const t=e.target;
+ /* annuel <-> mensuel : convertir le montant ; 12 <-> 13 : garder le mensuel saisi */
+ if(t.id==="per"&&S.gross!==""&&(S.per==="y")!==(t.value==="y")){S.gross=Math.round(num(S.gross)*mult(S.per)/mult(t.value)*100)/100;$("gross").value=S.gross}
+ if(t.id==="p3u"&&t.value!==S.p3u&&num(S.p3a)>0){const m=budget();S.p3a=t.value==="pct"?(m.p3*12>m.cap-.5?m.max3:Math.round(part3a(m)*10)/10):Math.round(m.p3*12);$("p3a").value=S.p3a}
+ if(t.id==="capital2"){S.capital=$("capital").value=t.value}else if(t.id==="incSal"||t.id==="incSal2"){S.incSal=$("incSal").checked=$("incSal2").checked=t.checked}else if(t.id==="incN"||t.id==="incN2"){S.incN=$("incN").checked=$("incN2").checked=t.checked}else if(FIELDS.includes(t.id)){S[t.id]=t.value;if(t.id==="capital")$("capital2").value=t.value}else if(t.id==="inc3a"||t.id==="inc3a2")S.inc3a=$("inc3a").checked=$("inc3a2").checked=t.checked;else if(t.dataset.i!=null)S.exps[t.dataset.i][t.dataset.k]=t.value;else return;
+ /* en %, 3a et non investi ne dépassent pas 100 ensemble : l'autre part cède */
+ if(S.p3u==="pct"&&num(S.p3a)+num(S.pnon)>100){if(t.id==="pnon")$("p3a").value=S.p3a=Math.max(0,100-num(S.pnon));else if(t.id==="p3a")$("pnon").value=S.pnon=Math.max(0,100-num(S.p3a))}
+ save(t.id||("exp"+t.dataset.i+t.dataset.k));render()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){tab(b.dataset.tab);save()}
+ else if(b.dataset.dep)setDep(b.dataset.dep)
+ else if(b.dataset.src)setSrc(b.dataset.src)
+ else if(b.id==="goalChip"){tab("proj");save();$("goal").focus({preventScroll:true});$("goal").scrollIntoView({block:"center"})}
+ else if(b.id==="addGo")move(+$("addAmt").value,1)
+ else if(b.id==="takeGo")move(+$("addAmt").value,-1)
+ else if(b.id==="reset")reset()
+ else if(b.id==="resetNo"){armed=false;resetUi()}
+ else if(b.id==="back")retour()
+ else if(b.id==="toComp"){const ok=addScen(String(S.nom||"").trim()||`Situation ${S.scen.length+1}`,snapshot());tab("comp");save();if(ok)$("scMsg").textContent="Situation ajoutée aux variantes.";$("cmpRef").scrollIntoView({block:"center"})}
+ else if(b.id==="tryGold"||b.id==="tryFund"){const g=b.id==="tryGold";S.rate=g?5.5:6;S.fees=g?0:1;fill();save();tab("proj");$("rate").scrollIntoView({block:"center"})}
+ else if(b.id==="prCopy"){const code=b64(JSON.stringify({app:"calculateur-epargne",version:1,data:S}));
+  Promise.resolve().then(()=>navigator.clipboard.writeText(code)).then(()=>$("bkMsg").textContent="Code du projet copié.").catch(()=>{$("prCode").value=code;$("prCode").select();$("bkMsg").textContent="Copiez le code affiché dans le champ."})}
+ else if(b.id==="prLoad"){try{restore(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($("prCode").value.trim()),c=>c.charCodeAt(0)))));$("prCode").value=""}catch(x){$("bkMsg").textContent="Code illisible. Collez le code du projet en entier."}}
+ else if(b.id==="again")fete()
+ else if(b.id==="pClose")finFete()
+ else if(b.id==="snd"){S.mute=!S.mute;save();render();clink(3)}
+ else if(b.dataset.rm){S.exps.splice(+b.dataset.rm,1);fill();save();render()}
+ else if(b.id==="depDef")depDefaut()
+ else if(b.id==="p3Max"){{const m=budget();S.p3a=S.p3u==="pct"?m.max3:Math.round(m.cap)}fill();save();render()}
+ else if(b.id==="addExp"){S.exps.push(["Nouvelle dépense",0]);fill();save();render()}
+ else if(b.dataset.del){S.log=S.log.filter(x=>x.d!==b.dataset.del);save();render()}
+ else if(b.dataset.vuec){cmpVue=b.dataset.vuec;compare()}
+ else if(b.dataset.apply)appliquer(b.dataset.apply)
+ else if(b.id==="scSave"){if(addScen($("scName").value.trim()||`Situation ${S.scen.length+1}`,snapshot())){$("scName").value="";$("scMsg").textContent=""}}
+ else if(b.dataset.drop){S.scen.splice(+b.dataset.drop,1);cmpRef="act";cmpOff=new Set([...cmpOff].filter(k=>k[0]!=="s"));save();render()}
+ else if(b.dataset.load){const{scen,log,tab:t}=S,listes={...S.listes,[S.dep]:depLire(S)};S=clean(Object.assign({},clean(S.scen[+b.dataset.load].d),{scen,log,tab:t,listes}));fill();save();render()}
+ else if(b.id==="scCopy"){const code=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(snapshot()))));
+  Promise.resolve().then(()=>navigator.clipboard.writeText(code)).then(()=>$("scMsg2").textContent="Code copié.").catch(()=>{$("scCode").value=code;$("scCode").select();$("scMsg2").textContent="Copiez le code affiché dans le champ."})}
+ else if(b.id==="scImport"){try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($("scCode").value.trim()),c=>c.charCodeAt(0))));if(!d||typeof d!=="object"||!("gross" in d))throw 0;
+   if(addScen(`Reçue ${S.scen.length+1}`,d)){$("scCode").value="";$("scMsg2").textContent="Situation ajoutée."}}catch(e){$("scMsg2").textContent="Code illisible. Collez le code en entier."}}
+ else if(b.id==="lAdd"){const d=$("lDate").value,a=$("lAmt").value;if(!/^\d{4}-\d{2}$/.test(d)||a===""){$("lErr").textContent="Indiquez un mois et un montant.";return}
+  $("lErr").textContent="";S.log=S.log.filter(x=>x.d!==d).concat({d,a:+a,note:$("lNote").value});$("lAmt").value=$("lNote").value="";save();render()}});
+document.addEventListener("change",render);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(render,150)});
+$("lDate").value=now();syncDate("lDate");$("mv").value=now();syncDate("mv");
+$("addAmt").addEventListener("keydown",e=>{if(e.key==="Enter")$("addGo").click()});
+fill();tab(["budget","proj","suivi","invest","comp","sauve","guide"].includes(S.tab)?S.tab:"budget");mAffiche();if(simple)render();
+
+const EXPORTS=[["csv",()=>csvText,"projection.csv"],["csv2",()=>compText,"comparaison.csv"],["csvAll",projectCsv,"projet.csv"]];
+const exportsOn=save=>EXPORTS.forEach(([id,txt,name])=>{$(id).hidden=false;$(id).onclick=()=>save(fichier(" "+name),"\ufeff"+txt())});
+let beforeRestore=null;
+const b64=t=>{const u=new TextEncoder().encode(t);let r="";for(const c of u)r+=String.fromCharCode(c);return btoa(r)};
+function restore(o){if(o?.app!=="calculateur-epargne"||!o.data||typeof o.data!=="object")throw 0;
+ beforeRestore=S;S=clean(Object.assign({},o.data,{tab:"sauve"}));fill();save();tab("sauve");$("bkUndo").hidden=false;$("bkMsg").textContent="Projet importé."}
+const backupOn=save=>{$("bkSave").hidden=false;$("bkSave").onclick=()=>Promise.resolve(save(fichier(" "+now()+".json"),JSON.stringify({app:"calculateur-epargne",version:1,data:S},null,1))).then(()=>{S.saved=new Date().toISOString();save_();$("bkMsg").textContent="Sauvegarde créée."}).catch(()=>{$("bkMsg").textContent="Sauvegarde non enregistrée."})};
+const save_=()=>{save();render()};
+$("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());
+  restore(o)}
+ catch(x){$("bkMsg").textContent="Ce fichier n'est pas une sauvegarde de l'application."}e.target.value=""});
+$("bkUndo").onclick=()=>{if(!beforeRestore)return;S=beforeRestore;beforeRestore=null;fill();save();tab("sauve");$("bkUndo").hidden=true;$("bkMsg").textContent="Données précédentes reprises."};
+(async()=>{if(!window.claude?.use){ /* copie locale : téléchargement direct */
+  const dl=(name,data)=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([data],{type:name.endsWith(".json")?"application/json":"text/csv"}));l.download=name;l.click()};exportsOn(dl);backupOn(dl);
+  $("status").textContent="Salaire, budget et intérêts composés, en CHF. Vos données restent sur cet appareil.";return}
+ claude.use("downloads").then(d=>{if(!d)return;exportsOn((filename,data)=>d.save({filename,data}).catch(()=>{}));backupOn((filename,data)=>d.save({filename,data}))});
+ claude.use("desktop").then(async d=>{try{if(await d?.install?.state()==="available"){$("install").hidden=false;$("install").onclick=()=>d.install.request()}}catch(e){}});
+ try{const[db,user]=await Promise.all([claude.use("db"),claude.use("user")]);const id=await user?.id();if(!db||!id)return;
+  const ref=db.doc("data/users/"+id+"/state"),snap=await ref.get();
+  if(snap.exists&&!dirty){S=clean(JSON.parse(JSON.stringify(snap.data())));fill();tab(S.tab);if(simple){mAffiche(false);render()}}
+  else if(!snap.exists&&snap.metadata?.fromCache)return;
+  docRef=ref;push()}catch(e){}})();
+</script>
+</body>
+</html>
