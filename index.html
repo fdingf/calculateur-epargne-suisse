@@ -203,6 +203,13 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <body>
 <button type="button" id="goalChip" title="Modifier l'objectif"></button>
 <div id="modes"><h1 class="nomapp">Calculateur d'épargne suisse</h1><div class="seg" role="group" aria-label="Choix du mode"><button type="button" id="mSimple"><b>Mode simple</b><small>une question à la fois</small></button><button type="button" id="mFull"><b>Mode complet</b><small>tous les réglages</small></button></div></div>
+<style>#plus{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0 12px}@media print{#plus{display:none}}</style><div id="plus"><button type="button" id="vidGo"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg>Voir la vidéo</button></div>
+<style>#vidGo{display:inline-flex;align-items:center;gap:8px}#vidGo svg{width:14px;height:14px;fill:var(--acc)}
+#vidBox{border:0;padding:12px;border-radius:20px;background:var(--card);color:var(--ink);width:min(94vw,420px)}#vidBox::backdrop{background:#000a}#vidBox video{display:block;width:100%;height:auto;aspect-ratio:9/16;max-height:calc(100dvh - 110px);background:#000;border-radius:12px;object-fit:contain}#vidTop{text-align:right;margin-bottom:8px}</style>
+<dialog id="vidBox" aria-label="Vidéo de présentation"><div id="vidTop"><button type="button" id="vidX">Fermer</button></div><video controls playsinline preload="none"></video></dialog>
+<script>(()=>{const d=document.getElementById("vidBox"),v=d.querySelector("video");
+document.getElementById("vidGo").onclick=()=>{if(!v.src){v.poster="video.jpg";v.src="video.mp4"}d.showModal();v.play().catch(()=>{})};
+document.getElementById("vidX").onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>v.pause()})()</script>
 <div id="app" hidden><div class="mtop"><b class="tot" id="mTitre">Mon épargne</b></div><div id="mCorps"></div><p class="mut vers" data-version></p></div>
 <nav id="mNav" aria-label="Navigation" hidden></nav>
 <div class="wrap">
@@ -957,11 +964,11 @@ function exemple(){if(!$("icG").clientWidth)return;const L=icCalc(IC),f=L.at(-1)
 $("icCard").addEventListener("input",e=>{const k=e.target.id.slice(3);if(k in IC){IC[k]=+e.target.value;exemple()}});
 
 /* numéro affiché en bas de la page : à changer à chaque version */
-const VERSION="Version 36, 28 décembre 2026";document.querySelectorAll("[data-version]").forEach(e=>e.textContent=VERSION);
+const VERSION="Version 37, 28 décembre 2026";document.querySelectorAll("[data-version]").forEach(e=>e.textContent=VERSION);
 
 /* ---------- mode simple ---------- */
 const lsLit=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsMet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let simple=(lsLit("epargne-mode")||"simple")==="simple",mPret=lsLit("epargne-pret")==="1",mVue=mPret?"res":"pas",mPas=0;
+let simple=(lsLit("epargne-mode")||"simple")==="simple",mPret=lsLit("epargne-pret")==="1",mVue=mPret?"res":"pas",mPas=0,mRef=false;
 const PAS=[["Votre salaire","Le montant brut, avant les retenues."],["Où habitez-vous ?","Le canton et l'âge changent les impôts, la prime maladie et le 2e pilier."],["Vos dépenses","Combien vous dépensez par mois."],["Votre épargne","Combien garder, et où le mettre."],["Votre objectif","Un montant à atteindre et une durée."]];
 /* un réglage par clé : e0, e1… sont les dépenses */
 const mVal=k=>k[0]==="e"&&/^e\d+$/.test(k)?(S.exps[+k.slice(1)]?.[1]===""?(k==="e0"?avgRent(S.canton):0):S.exps[+k.slice(1)]?.[1]):k==="prem"&&S.prem===""?avgPrem(S.canton):S[k];
@@ -985,11 +992,11 @@ const mPasHtml=i=>[()=>mCh("per",[["12","Par mois<small>12 salaires</small>"],["
  ()=>`<div class="pret" data-pret role="status"></div><div class="st" style="margin:0"><span class="lab">Logement</span></div>`+mCh("rooms",[["2","2 pièces"],["3","3 pièces"],["4","4 pièces"]])+mSt("e0","Loyer sans les charges",50)+mSt("charges","Charges",10)+mSt("prem","Assurance maladie",10)+S.exps.slice(1).map((e,j)=>mSt("e"+(j+1),esc(e[0]||"Autre dépense"),50)).join(""),
  ()=>`<div class="card"><p class="big">Il vous reste par mois<b id="mReste"></b></p></div><div class="gl"><div><label for="m_part">J'en épargne</label><b class="tot" id="mPartT"></b></div><input type="range" id="m_part" data-m="part" min="0" max="100" step="5"></div><h3>Où va cette épargne ?</h3>`+[["Investissement","var(--s1)"],["3e pilier 3a","var(--s6)"],["Non investi, sur un compte","var(--gr)"]].map(([n,c],j)=>`<div class="gl" style="--k:${c}"><div><label for="m_p${j}"><i class="sw" style="background:${c}"></i>${n}</label><b class="tot" id="mP${j}"></b></div><input type="range" id="m_p${j}" data-mp="${j}" min="0" max="100" step="1"></div>${j===1?`<label class="check t3 mt3"><input type="checkbox" id="m_t3" data-t3><span>Mon 3a est investi <span class="mut" data-t3x></span></span></label>`:""}`).join("")+`<p class="mut" id="mNote"></p>`,
  ()=>mSt("goal","Objectif (CHF)",10000)+mSt("capital","Déjà mis de côté (CHF)",1000)+mSt("years","Durée (années)",1)+`<div class="st" style="margin:0"><span class="lab">Rendement supposé de ce qui est investi</span></div>`+mCh("rate",[["3","3 %<small>prudent</small>"],["5","5 %<small>moyen</small>"],["7","7 %<small>élevé</small>"]])+`<p class="mut">C'est une hypothèse, pas une garantie. La valeur peut aussi baisser.</p>`][i]();
-const ICO={res:["Résultat",'<path d="M4 19h16M6 15l4-5 4 3 5-7"/>'],chi:["Mes chiffres",'<path d="M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M8 15v4"/>'],pact:["Mon pactole",'<path d="M3 19 10 7l4 6 2-3 5 9zM10 7V3l4 1.5L10 6"/>'],comp:["Comparer",'<path d="M6 19V9M12 19V5M18 19v-7M4 19h16"/>']};
+const ICO={res:["Résultat",'<path d="M4 19h16M6 15l4-5 4 3 5-7"/>'],chi:["Mes réponses",'<path d="M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M8 15v4"/>'],pact:["Mon pactole",'<path d="M3 19 10 7l4 6 2-3 5 9zM10 7V3l4 1.5L10 6"/>'],comp:["Comparer",'<path d="M6 19V9M12 19V5M18 19v-7M4 19h16"/>']};
 function mAffiche(haut=true){document.body.classList.toggle("simple",simple);$("app").hidden=!simple;$("mSimple").setAttribute("aria-pressed",simple);$("mFull").setAttribute("aria-pressed",!simple);document.body.classList.toggle("barrebas",simple&&mVue!=="pas");$("mNav").hidden=!simple||mVue==="pas";document.body.dataset.vue=simple?mVue:"";if(!simple)return;
  $("mNav").innerHTML=Object.entries(ICO).map(([k,[n,p]])=>`<button type="button" data-mv="${k}" ${k===mVue?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</button>`).join("");
  $("mTitre").textContent=mVue==="pas"?(mPret?"Modifier":`Étape ${mPas+1} sur ${PAS.length}`):ICO[mVue][0];
- $("mCorps").innerHTML=mVue==="pas"?(mPret?"":`<div class="mprog" aria-hidden="true">${PAS.map((_,i)=>`<i class="${i<=mPas?"on":""}"></i>`).join("")}</div>`)+`<h2>${PAS[mPas][0]}</h2><p class="aide">${PAS[mPas][1]}</p>${mPasHtml(mPas)}<div class="mbtn">${mPret?"<span></span>":`<button type="button" data-mn="-1" ${mPas?"":"hidden"}>Retour</button>`}<button type="button" class="gold" data-mn="1" style="grid-column:${mPas&&!mPret?2:"1/-1"}">${mPret?"Terminé":mPas<PAS.length-1?"Suivant":"Voir mon résultat"}</button></div>`
+ $("mCorps").innerHTML=mVue==="pas"?(mPret?"":`<div class="mprog" aria-hidden="true">${PAS.map((_,i)=>`<i class="${i<=mPas?"on":""}"></i>`).join("")}</div>`)+`<h2>${PAS[mPas][0]}</h2><p class="aide">${PAS[mPas][1]}</p>${mPasHtml(mPas)}<div class="mbtn">${mPret?"<span></span>":`<button type="button" data-mn="-1" ${mPas||mRef?"":"hidden"}>Retour</button>`}<button type="button" class="gold" data-mn="1" style="grid-column:${(mPas||mRef)&&!mPret?2:"1/-1"}">${mPret?"Terminé":mPas<PAS.length-1?"Suivant":"Voir mon résultat"}</button></div>${mRef&&mPas<PAS.length-1?`<button type="button" class="mlarge" data-mfin>Voir mon résultat</button>`:""}`
   :mVue==="res"?`<div id="mRes"></div><div class="chart" id="mGraf" style="margin-bottom:16px"></div><p class="mut" style="margin-top:14px">Estimations pour une personne seule, pas un conseil financier.</p>`:mVue==="chi"?`<div class="card" id="mListe"></div><button type="button" class="mlarge" id="mRaz">Recommencer les étapes</button>`:"";
  if(haut)scrollTo(0,0)}
 function mAller(v,p){mVue=v;if(p!=null)mPas=p;mAffiche();if(v==="comp"){S.tab="comp";document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="comp")}render()}
@@ -1003,7 +1010,7 @@ function mMaj(m,sim){const last=sim.rows.at(-1),act=document.activeElement;
   $("mNote").textContent=m.reste+m.p3<=0?"Vos dépenses dépassent votre revenu : réduisez-en une pour pouvoir épargner.":m.p3>0&&m.p3*12>m.cap-.5?`Le 3a est au maximum légal : ${chf(m.cap)} par an.`:"Le 3a baisse vos impôts, mais l'argent est bloqué, sauf exceptions."}
  if($("mListe")){const L=[["Salaire",chf(num(S.gross))+(S.per==="y"?" par an":` par mois, ${S.per} salaires`)],["Canton et âge",`${C[S.canton].n.replace(/ \(.*/,"")}, ${num(S.age,30)} ans`],["Dépenses",chf(m.prem+m.rent+m.other)+" par mois"],["Épargne",chf(m.total)+" par mois"],["Objectif",`${chf(S.goal)}, ${last.y} ans à ${String(S.rate).replace(".",",")} %`]];$("mListe").innerHTML=L.map(([a,b],i)=>`<button type="button" class="mli" data-mp0="${i}"><span>${a}<small>${esc(b)}</small></span></button>`).join("")}
  if($("mRes")){const pot=Math.min(m.save+m.cash,Math.max(0,m.reste)),cash=Math.min(m.cash,pot),cpt=S.type3==="cpt",q=[["Dépenses obligatoires",m.cot+m.tax+m.prem+m.rent+m.nourri],["Dépenses secondaires",m.other-m.nourri],["Épargne active",pot-cash+(cpt?0:m.p3)],["Épargne passive",cash+(cpt?m.p3:0)+Math.max(0,m.reste-pot)]],t=q.reduce((a,x)=>a+x[1],0)||1;
-  $("mRes").innerHTML=`<div class="mhero"><span>Dans ${last.y} ans, vous pourriez avoir</span><b class="g">${chf(last.bal)}</b>${last.int>0?`<span class="mint">dont ${chf(last.int)} grâce aux intérêts</span>`:""}<span class="mut">Total en francs d'aujourd'hui : ${chf(last.real)}</span></div>${m.reste<0?`<p class="warn">Il manque ${chf(-m.reste)} par mois.</p>`:""}
+  $("mRes").innerHTML=`<div class="mhero"><span>Dans ${last.y} ans, vous pourriez avoir</span><b class="g">${chf(last.bal)}</b>${last.int>0?`<span class="mint">dont ${chf(last.int)} grâce aux intérêts</span>`:""}<span class="mut">Total en francs d'aujourd'hui : ${chf(last.real)}</span></div><button type="button" class="mlarge gold" data-mref style="margin:0 0 18px">Modifier mes réponses</button>${m.reste<0?`<p class="warn">Il manque ${chf(-m.reste)} par mois.</p>`:""}
   <div class="card"><div class="mleg"><div><span>Versé chaque mois</span><b class="tot">${chf(verse(m))}</b></div><div><span>Total déposé</span><b class="tot">${chf(last.dep)}</b></div></div><p style="margin:14px 0 0">${esc($("goalTxt").textContent)}</p></div>
   <div class="card"><b class="tot">Votre salaire brut, par mois</b><div class="mini" style="height:26px;margin:10px 0">${q.map((x,i)=>x[1]>0?`<i style="width:${x[1]/t*100}%;background:var(--c${i+1})"></i>`:"").join("")}</div><div class="mleg">${q.map((x,i)=>`<div><span><i class="sw" style="background:var(--c${i+1})"></i>${x[0]}</span><b class="tot">${chf(x[1])}</b></div>`).join("")}</div></div><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Capital</span><span><i class="sw" style="background:var(--gr)"></i>Déposé</span></div>`;
   chart($("mGraf"),sim.rows.map(x=>"An "+x.y),[{n:"Capital",c:"var(--s1)",v:sim.rows.map(x=>x.bal)},{n:"Déposé",c:"var(--gr)",v:sim.rows.map(x=>x.dep)}],{goal:num(S.goal)||null})}}
@@ -1016,8 +1023,9 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(d.mb)mMet(d.mb,Math.max(d.mb==="age"?16:d.mb==="years"?1:0,Math.min(d.mb==="age"?70:d.mb==="years"?60:1e9,Math.round((num(mVal(d.mb))+ +d.pas)*100)/100)));
  else if(d.mc)mMet(d.mc,d.v);
  else if(d.mp0!=null)mAller("pas",+d.mp0);
- else if(b.id==="mRaz"){mPret=false;mAller("pas",0)}
- else if(d.mn){if(mPret)mAller("chi");else if(+d.mn>0&&mPas===PAS.length-1){mPret=true;lsMet("epargne-pret","1");mAller("res")}else mAller("pas",mPas+ +d.mn)}});
+ else if(b.id==="mRaz"||d.mref!=null){mPret=false;mRef=true;mAller("pas",0)}
+ else if(d.mfin!=null||(d.mn==="-1"&&!mPas)){mPret=true;mRef=false;mAller("res")}
+ else if(d.mn){if(mPret)mAller("chi");else if(+d.mn>0&&mPas===PAS.length-1){mPret=true;mRef=false;lsMet("epargne-pret","1");mAller("res")}else mAller("pas",mPas+ +d.mn)}});
 $("mNav").addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(b)mAller(b.dataset.mv)});
 $("mSimple").onclick=()=>{if(!simple)mMode(true)};$("mFull").onclick=()=>{if(simple)mMode(false)};$("goSimple").onclick=()=>mMode(true);
 
