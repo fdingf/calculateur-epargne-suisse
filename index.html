@@ -1127,8 +1127,8 @@ $("bkUndo").onclick=()=>{if(!beforeRestore)return;S=beforeRestore;beforeRestore=
   else if(!snap.exists&&snap.metadata?.fromCache)return;
   docRef=ref;push()}catch(e){}})();
 </script>
-<script>(()=>{window.goatcounter={path:location.pathname}; /* jamais les chiffres saisis */
-fetch("https://fdingf.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():0).then(j=>{const n=+String(j&&j.count||"").replace(/\D/g,"");if(n>0)document.querySelectorAll("[data-version]").forEach(e=>e.append(" · "+n.toLocaleString("fr-CH")+(n>1?" visites":" visite")))}).catch(()=>{})})()</script>
+<script>(()=>{const p=location.pathname.replace(/index\.html$/,"");window.goatcounter={path:p}; /* jamais les chiffres saisis */
+fetch("https://fdingf.goatcounter.com/counter/"+encodeURIComponent(p)+".json").then(r=>r.ok?r.json():0).then(j=>{const n=+String(j&&j.count||"").replace(/\D/g,"");if(n>0)document.querySelectorAll("[data-version]").forEach(e=>e.append(" · "+n.toLocaleString("fr-CH")+(n>1?" visites":" visite")))}).catch(()=>{})})()</script>
 <script data-goatcounter="https://fdingf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
