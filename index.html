@@ -202,13 +202,6 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <body>
 <button type="button" id="goalChip" title="Modifier l'objectif"></button>
 <div id="modes"><h1 class="nomapp">Calculateur d'épargne suisse</h1><div class="seg" role="group" aria-label="Choix du mode"><button type="button" id="mSimple"><b>Mode simple</b><small>une question à la fois</small></button><button type="button" id="mFull"><b>Mode complet</b><small>tous les réglages</small></button></div></div>
-<style>#plus{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0 12px}@media print{#plus{display:none}}</style><div id="plus"><button type="button" id="vidGo"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg>Voir la vidéo</button></div>
-<style>#vidGo{display:inline-flex;align-items:center;gap:8px}#vidGo svg{width:14px;height:14px;fill:var(--acc)}
-#vidBox{border:0;padding:12px;border-radius:20px;background:var(--card);color:var(--ink);width:min(94vw,420px)}#vidBox::backdrop{background:#000a}#vidBox video{display:block;width:100%;height:auto;aspect-ratio:9/16;max-height:calc(100dvh - 110px);background:#000;border-radius:12px;object-fit:contain}#vidTop{text-align:right;margin-bottom:8px}</style>
-<dialog id="vidBox" aria-label="Vidéo de présentation"><div id="vidTop"><button type="button" id="vidX">Fermer</button></div><video controls playsinline preload="none"></video></dialog>
-<script>(()=>{const d=document.getElementById("vidBox"),v=d.querySelector("video");
-document.getElementById("vidGo").onclick=()=>{if(!v.src){v.poster="video.jpg";v.src="video.mp4"}d.showModal();v.play().catch(()=>{})};
-document.getElementById("vidX").onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>v.pause()})()</script>
 <div id="app" hidden><div class="mtop"><b class="tot" id="mTitre">Mon épargne</b></div><div id="mCorps"></div><p class="mut vers" data-version></p></div>
 <nav id="mNav" aria-label="Navigation" hidden></nav>
 <div class="wrap">
