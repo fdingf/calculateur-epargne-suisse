@@ -176,7 +176,7 @@ h3{margin:18px 0 6px;font-size:var(--t-m);font-weight:600!important}.card p+h2{m
 #nomEd{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;color:var(--acc);background:var(--bg)}#nomEd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 /* mode simple, pensé pour le téléphone : une question par écran, gros boutons, barre en bas */
 #app{max-width:520px;margin:0 auto;padding:12px 16px 0}
-.nomapp{display:none;text-align:center;font-size:var(--t-l);margin:0 0 10px;color:var(--acc)}.simple .nomapp{display:block}.marque{font-weight:600!important;color:var(--acc);white-space:nowrap;width:100%;padding:4px 10px 0}@media(min-width:1340px){.marque{width:auto;padding:0 6px 0 12px}}.mtop{display:flex;align-items:center;min-height:36px}
+.vers{text-align:center;margin:20px 0 0}[data-vue=ic] .vers,[data-vue=comp] .vers,[data-vue=pact] .vers{display:none}.nomapp{display:none;text-align:center;font-size:var(--t-l);margin:0 0 10px;color:var(--acc)}.simple .nomapp{display:block}.marque{font-weight:600!important;color:var(--acc);white-space:nowrap;width:100%;padding:4px 10px 0}@media(min-width:1340px){.marque{width:auto;padding:0 6px 0 12px}}.mtop{display:flex;align-items:center;min-height:36px}
 #modes{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 0}#modes button{padding:7px 6px;line-height:1.25;min-height:52px}#modes button:hover{transform:none;box-shadow:none}#modes b{display:block;font-weight:600!important}#modes small{display:block;font-size:var(--t-xs)}
 .mprog{display:flex;gap:5px;margin:8px 0 20px}.mprog i{flex:1;height:5px;border-radius:5px;background:var(--line)}.mprog i.on{background:var(--acc)}
 #mCorps h2{font-size:var(--t-xl);line-height:1.2;margin:0 0 4px}#mCorps .aide{color:var(--mut);margin:0 0 20px}
@@ -202,7 +202,7 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <body>
 <button type="button" id="goalChip" title="Modifier l'objectif"></button>
 <div id="modes"><h1 class="nomapp">Calculateur d'épargne suisse</h1><div class="seg" role="group" aria-label="Choix du mode"><button type="button" id="mSimple"><b>Mode simple</b><small>une question à la fois</small></button><button type="button" id="mFull"><b>Mode complet</b><small>tous les réglages</small></button></div></div>
-<div id="app" hidden><div class="mtop"><b class="tot" id="mTitre">Mon épargne</b></div><div id="mCorps"></div></div>
+<div id="app" hidden><div class="mtop"><b class="tot" id="mTitre">Mon épargne</b></div><div id="mCorps"></div><p class="mut vers" data-version></p></div>
 <nav id="mNav" aria-label="Navigation" hidden></nav>
 <div class="wrap">
 <header class="hero" id="hero"><div class="hinfo"><h1>Calculateur d'épargne suisse</h1><div class="mut" id="status">Salaire, budget et intérêts composés, en CHF</div>
@@ -402,6 +402,7 @@ body.simple.barrebas{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <canvas id="conf" aria-hidden="true" hidden></canvas>
 <div id="party" role="alertdialog" aria-labelledby="pTitle" hidden><h2 id="pTitle">Objectif atteint !</h2><p id="pTxt"></p><button type="button" class="gold" id="pClose">Merci !</button></div>
 <p class="mut">Fait par Fabian Ding avec Claude IA.</p>
+<p class="mut" data-version></p>
 <h2 style="margin:18px 0 0">Informations générales</h2>
 <p class="mut">Estimations pour une personne seule, sans enfant, sans confession, au chef-lieu. Impôts fédéral, cantonal et communal : taux de la statistique 2025 de l'Administration fédérale des contributions, repris par KPMG et la CVCI (2026). Vaud : simulation KPMG avec la baisse de 12 % de l'impôt cantonal, valable dès 2027. Autres cantons : ajustés au niveau 2026 selon swisstaxmap.ch ; les changements cantonaux et communaux de 2027 ne sont pas compris. Moins précis sous 50'000 CHF. Profils-types : salaires médians 2024 de l'OFS (Salarium). Primes moyennes OFSP 2027, tous modèles et franchises. Loyers moyens OFS 2024 par canton, sans les charges (un nouveau bail coûte souvent plus). Charges et autres dépenses : valeurs d'exemple. Cotisations, seuils LPP et 3a 2027. Subsides maladie non comptés. L'impôt sur la fortune et sur les revenus des placements n'est pas compté. Ceci n'est pas un conseil financier.</p>
 <p class="mut">Or et fonds : informations générales, pas un conseil en placement. Le passé ne garantit pas l'avenir. Sources : Pictet Wealth Management (1900–2025), Swiss Life et cours en francs (or), moneyland.ch (frais).</p>
@@ -945,6 +946,9 @@ function exemple(){if(!$("icG").clientWidth)return;const L=icCalc(IC),f=L.at(-1)
  const bar=(n,v,p)=>`<div><span>${n}</span><b class="tot">${chf(v)}</b><div class="hbar">${p.map(([x,c])=>`<i style="width:${f.bal>0?x/f.bal*100:0}%;background:${c}"></i>`).join("")}</div></div>`,b2=[[f.dep,"var(--gr)"],[f.simple,"var(--c3)"]];
  $("icB").innerHTML=bar("Intérêts retirés chaque année",f.dep+f.simple,b2)+bar("Intérêts laissés en place",f.bal,[...b2,[f.sur,"var(--c4)"]])}
 $("icCard").addEventListener("input",e=>{const k=e.target.id.slice(3);if(k in IC){IC[k]=+e.target.value;exemple()}});
+
+/* numéro affiché en bas de la page : à changer à chaque version */
+const VERSION="Version 34, 28 décembre 2026";document.querySelectorAll("[data-version]").forEach(e=>e.textContent=VERSION);
 
 /* ---------- mode simple ---------- */
 const lsLit=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsMet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
